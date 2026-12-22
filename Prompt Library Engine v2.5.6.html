@@ -828,43 +828,42 @@ var PLX = (function () {
   }
 
   function parseSection14(text) {
-    var vars = [], errors = [], lines = String(text || '').split(/\r?\n/);
-    lines.forEach(function(line){
-      var t=trim(line); if(!t) return;
-      var m=/^(?:->|[-*+>•])?\s*`?\[([^\]\[]+)\]`?\s*\|\s*(Prompt-Specific|Reusable|Conditional)\s*\|\s*applies:\s*([^|]+?)\s*\|\s*(?:when:\s*([^|]+?)\s*\|\s*)?before:\s*([^|]+?)\s*\|\s*after:\s*([^|]+?)\s*\|\s*copy:\s*(.+)$/i.exec(t);
-      if(!m){errors.push({line:t,reason:'Expected [NAME] | TYPE | applies: ... | before: ... | after: ... | copy: ...'});return;}
-      var applies=trim(m[3]).toLowerCase().split(/\s*,\s*/);
-      vars.push({name:trim(m[1]),type:m[2],applies:applies,when:trim(m[4]||''),before:trim(m[5]),after:trim(m[6]),copy:trim(m[7])});
+    var vars=[],errors=[],lines=String(text||'').split(/\r?\n/),allowed=['before','prompt','negative','thumb','all','none'];
+    function splitPipe(line){var out=[],cur='',esc=false;for(var i=0;i<line.length;i++){var c=line.charAt(i);if(esc){cur+=(c==='|'||c==='\\')?c:'\\'+c;esc=false;continue;}if(c==='\\'){esc=true;continue;}if(c==='|'){out.push(trim(cur));cur='';}else cur+=c;}if(esc)cur+='\\';out.push(trim(cur));return out;}
+    lines.forEach(function(line,idx){var t=trim(line);if(!t)return;var f=splitPipe(t);if(f[0].indexOf('->')===0)f[0]=trim(f[0].slice(2));else f[0]=f[0].replace(/^[-*+•]\s*/,'');
+      var m=/^`?\[([^\]\[]*)\]`?$/.exec(f[0]);
+      if(!m||f.length<6){errors.push({line:idx+1,text:t,reason:'Malformed Section 14 mapping; expected six pipe-delimited fields.'});return;}
+      var name=trim(m[1]),type=trim(f[1]),appliesField=trim(f[2]),when='',before='',after='',copy='';
+      if(!name)errors.push({line:idx+1,text:t,reason:'Section 14 variable name is empty.'});
+      if(!/^(Prompt-Specific|Reusable|Conditional)$/.test(type))errors.push({line:idx+1,text:t,reason:'Invalid Section 14 type: '+type+'.'});
+      var am=/^applies:\s*(.*)$/i.exec(appliesField);if(!am){errors.push({line:idx+1,text:t,reason:'Missing applies: field.'});return;}
+      var applies=am[1].toLowerCase().split(/\s*,\s*/);if(!applies.length||applies.some(function(x){return allowed.indexOf(x)<0;})||applies.indexOf('all')>=0&&applies.length>1||applies.indexOf('none')>=0&&applies.length>1)errors.push({line:idx+1,text:t,reason:'Invalid applies values.'});
+      var rest=f.slice(3);if(/^when:/i.test(rest[0])){when=trim(rest.shift().replace(/^when:\s*/i,''));}
+      function field(arr,key){var x=arr.shift();var re=new RegExp('^'+key+':\\s*(.*)$','i'),mm=re.exec(x||'');if(!mm){errors.push({line:idx+1,text:t,reason:'Missing '+key+': field.'});return '';}return trim(mm[1]);}
+      before=field(rest,'before');after=field(rest,'after');copy=field(rest,'copy');if(rest.length)errors.push({line:idx+1,text:t,reason:'Unexpected Section 14 fields.'});
+      if(type==='Conditional'&&!/^\[[^\]]+\]\s*(?:=|!=|is set|is not set)(?:\s+.*)?$/i.test(when))errors.push({line:idx+1,text:t,reason:'Conditional requires [VARIABLE] = VALUE, != VALUE, is set, or is not set.'});
+      if(type!=='Conditional'&&when)errors.push({line:idx+1,text:t,reason:'when: is only valid for Conditional variables.'});
+      if([before,after,copy].some(function(x){return !x||/^(?:n\/a|none|null|undefined)$/i.test(x);}))errors.push({line:idx+1,text:t,reason:'All before, after and copy defaults must be present and valid.'});
+      if(vars.some(function(x){return x.name===name;}))errors.push({line:idx+1,text:t,reason:'Duplicate Section 14 variable ['+name+'].'});
+      vars.push({name:name,type:type,applies:applies,when:when,before:before,after:after,copy:copy,line:idx+1});
     });
-    return {vars:vars, errors:errors};
+    return {vars:vars,errors:errors};
   }
-  function resolveVariables(p, context, values) {
-    context=context||'copy'; values=values||{};
-    var meta=parseSection14(p.raw.defaults||p.fields.defaults||''), declared=p.custom&&p.custom.vars||[], output={before:p.raw.before||'',prompt:p.raw.prompt||'',negative:p.raw.negative||'',thumb:p.raw.thumb||''}, errors=[];
-    meta.errors.forEach(function(e){errors.push('Section 14: '+e.reason+' — '+e.line);});
-    declared.forEach(function(v){
-      var d=meta.vars.filter(function(x){return x.name===v.name;})[0];
-      var uses=['before','prompt','negative','thumb'].filter(function(k){return countIn(v.name,output[k])>0;});
-      if(!d){if(uses.length)errors.push('['+v.name+'] in Section '+(uses.indexOf('before')>=0?'3':'6/7')+': no Section 14 defaults.');return;}
-      if(!d.before||!d.after||!d.copy||/^(?:n\/a|none|null|undefined)$/i.test(d.before)||/^(?:n\/a|none|null|undefined)$/i.test(d.after)||/^(?:n\/a|none|null|undefined)$/i.test(d.copy)) {errors.push('['+v.name+'] Section 14: all before, after and copy defaults are required and valid.');return;}
-      if(v.options&&v.options.length&&[d.before,d.after,d.copy].some(function(x){return v.options.indexOf(x)<0;})) {errors.push('['+v.name+'] Section 14: a default is not one of the Step 4 options.');return;}
-      if(d.type==='Conditional') {
-        if(!d.when){errors.push('['+v.name+'] Section 14: Conditional variable requires when:.');return;}
-        var cond=/^\[([^\]]+)\]\s*(is set|is not set|=|!=)\s*(.*?)$/i.exec(d.when);
-        if(!cond){errors.push('['+v.name+'] Section 14: conditional expression is invalid.');return;}
-        var dep=meta.vars.filter(function(x){return x.name===cond[1];})[0],depVal=values[cond[1]]||dep&&(context==='before'?dep.before:context==='after'?dep.after:dep.copy)||'';
-        if(!dep){errors.push('['+v.name+'] Section 14: conditional dependency ['+cond[1]+'] is unmapped.');return;}
-        var yes=cond[2].toLowerCase()==='is set'?!!depVal:cond[2].toLowerCase()==='is not set'?!depVal:cond[2]==='='?String(depVal).toLowerCase()===String(cond[3]).toLowerCase():String(depVal).toLowerCase()!==String(cond[3]).toLowerCase();
-        if(!yes){uses.forEach(function(k){output[k]=output[k].split('['+v.name+']').join('');});return;}
-      }
-      if(d.applies.indexOf('all')<0) uses.forEach(function(k){if(d.applies.indexOf(k)<0)errors.push('['+v.name+'] in '+k+': not mapped by applies.');});
-      var value=context==='before'?d.before:context==='after'?d.after:d.copy;
-      if(values[v.name]!==undefined && values[v.name]!==null && String(values[v.name]).trim()) value=String(values[v.name]).trim();
-      if(!value) {errors.push('['+v.name+'] missing default for '+context+'.');return;}
-      uses.forEach(function(k){output[k]=output[k].split('['+v.name+']').join(value);});
+  function resolveVariables(p, context, values, requestedSections) {
+    context=context||'copy';values=values||{};
+    var meta=parseSection14(p.raw.defaults||p.fields.defaults||''),declared=p.custom&&p.custom.vars||[],all={before:p.raw.before||'',prompt:p.raw.prompt||'',negative:p.raw.negative||'',thumb:p.raw.thumb||''},sections=requestedSections||['before','prompt','negative','thumb'],output={},errors=[];
+    sections.forEach(function(k){if(Object.prototype.hasOwnProperty.call(all,k))output[k]=all[k];});
+    meta.errors.forEach(function(e){errors.push('Section 14 line '+e.line+': '+e.reason);});
+    function mapping(name){var matches=meta.vars.filter(function(x){return x.name===name;});return matches.length===1?matches[0]:null;}
+    function defaultValue(d){return context==='before'?d.before:context==='after'?d.after:d.copy;}
+    function valueFor(name,stack){var d=mapping(name);if(!d||!d.before||!d.after||!d.copy||[d.before,d.after,d.copy].some(function(x){return /^(?:n\/a|none|null|undefined)$/i.test(String(x||'').trim());}))return null;var depVar=declared.filter(function(x){return x.name===name;})[0];if(depVar&&depVar.options&&depVar.options.length&&[d.before,d.after,d.copy].some(function(x){return depVar.options.indexOf(x)<0;}))return null;if(stack[name])return null;stack[name]=true;var val=defaultValue(d);if(d.type==='Conditional'){var cm=/^\[([^\]]+)\]\s*(is set|is not set|=|!=)\s*(.*?)$/i.exec(d.when||'');if(!cm){delete stack[name];return null;}var dep=mapping(cm[1]);if(!dep){delete stack[name];return null;}var dv=valueFor(cm[1],stack);if(dv===null){delete stack[name];return null;}var yes=cm[2].toLowerCase()==='is set'?!!dv:cm[2].toLowerCase()==='is not set'?!dv:cm[2]==='='?dv.toLowerCase()===cm[3].trim().toLowerCase():dv.toLowerCase()!==cm[3].trim().toLowerCase();if(!yes){delete stack[name];return '';} }delete stack[name];if(Object.prototype.hasOwnProperty.call(values,name)&&String(values[name]).trim())return String(values[name]).trim();return val;}
+    declared.forEach(function(v){var d=mapping(v.name), uses=sections.filter(function(k){return countIn(v.name,output[k])>0;});if(!d){if(uses.length)errors.push('['+v.name+'] has no unique Section 14 mapping.');return;}
+      if(v.options&&v.options.length&&[d.before,d.after,d.copy].some(function(x){return v.options.indexOf(x)<0;}))errors.push('['+v.name+'] Section 14 default is not one of its Step 4 options.');
+      uses.forEach(function(k){if(d.applies.indexOf('all')<0&&d.applies.indexOf('none')>=0||d.applies.indexOf('all')<0&&d.applies.indexOf(k)<0)errors.push('['+v.name+'] in '+k+': not mapped by applies.');});
+      var val=valueFor(v.name,Object.create(null));if(val===null){if(uses.length)errors.push('['+v.name+'] Section 14 conditional dependency is missing or invalid.');return;}if(val===''){uses.forEach(function(k){output[k]=output[k].split('['+v.name+']').join('');});return;}if(val===undefined||!String(val).trim()){if(uses.length)errors.push('['+v.name+'] missing default for '+context+'.');return;}uses.forEach(function(k){output[k]=output[k].split('['+v.name+']').join(val);});
     });
-    Object.keys(output).forEach(function(k){var raw=output[k],un=/\[([^\]\[]+)\]/.exec(raw);if(un)errors.push('['+un[1]+'] in '+k+': unresolved placeholder.');});
-    return {ok:errors.length===0, errors:errors, values:output, defaults:meta.vars};
+    Object.keys(output).forEach(function(k){var un=/\[([^\]\[]+)\]/.exec(output[k]);if(un)errors.push('['+un[1]+'] in '+k+': unresolved placeholder.');});
+    return {ok:errors.length===0,errors:errors,values:output,defaults:meta.vars};
   }
 
   /* count + replace, whole-token, exact spelling/case, all occurrences */
@@ -1452,6 +1451,10 @@ var PLX = (function () {
     if (p.libTier === 'v5.2') {
       if (!f.defaults) push('error','NO_S14','defaults','Section 14 (Recommended Variable Defaults) is required for v5.2.');
     }
+    var s14=PLX.parseSection14(f.defaults||''), seenS14=Object.create(null);
+    s14.errors.forEach(function(e){push('error','S14_INVALID','defaults','Section 14 line '+e.line+': '+e.reason);});
+    s14.vars.forEach(function(v){if(seenS14[v.name])push('error','S14_DUPLICATE','defaults','Duplicate Section 14 mapping for ['+v.name+'].');seenS14[v.name]=1;});
+    (p.custom&&p.custom.vars||[]).forEach(function(v){if(!seenS14[v.name])push('error','S14_MISSING_MAPPING','defaults','Step 4 variable ['+v.name+'] has no Section 14 mapping.');});
     if (p.libTier === 'v5.0' || p.libTier === 'v5.2') {
       if (!f.intro) push('warn', 'NO_INTRO', 'intro', 'Section 2 (Introduction) is empty - v5.0 libraries require it');
       if (!f.altThumb) push('warn', 'NO_ALT_THUMB', 'altThumb', 'Section 4 (Thumbnail Alt) is empty - engine fallback is being used');
@@ -3468,7 +3471,7 @@ var PLX = (function () {
   }
 
   function sharedContractMarkup(p) {
-    var meta=PLX.parseSection14(p.raw.defaults||p.fields.defaults||''), variables=meta.vars.map(function(v){return {name:v.name,type:v.type,applies:v.applies,when:v.when,before:v.before,after:v.after,copy:v.copy};});
+    var meta=PLX.parseSection14(p.raw.defaults||p.fields.defaults||''), variables=meta.vars.map(function(v){var q=(p.custom&&p.custom.vars||[]).filter(function(x){return x.name===v.name;})[0];return {name:v.name,type:v.type,applies:v.applies,when:v.when,before:v.before,after:v.after,copy:v.copy,options:q&&q.options||[]};});
     var data=JSON.stringify({version:'1.0',variables:variables});
     return '<div class="mgs-prompt-contract" hidden data-contract="'+escA(data)+'"></div>';
   }
@@ -3746,14 +3749,15 @@ var PLX = (function () {
     if (name === 'copyTitle' && inPublisher && !publisherTitleValue(p)) {
       toast('Prompt Title is required before copying Publisher metadata.', true); return;
     }
-    if (/^(copyBeforePrompt|copyPrompt|copyNegative|copyPromptNegative|copyFullBody|copyThumbPrompt)$/.test(name)) {
-      var context=name==='copyBeforePrompt'?'before':(S.mode==='customized'?'after':'copy');
-      var resolution=PLX.resolveVariables(p,context,context==='after'?valuesFor(p):{});
+    if (/^(copyBeforePrompt|copyPrompt|copyNegative|copyPromptNegative|copyFullBody|copyThumbPrompt|copyBeforeCustom|copyPromptCustom)$/.test(name)) {
+      var context=name==='copyBeforePrompt'?'before':((name==='copyBeforeCustom'||name==='copyPromptCustom'||S.mode==='customized')?'after':'copy');
+      var scope=name==='copyBeforePrompt'||name==='copyBeforeCustom'?'before':name==='copyNegative'? 'negative':name==='copyThumbPrompt'?'thumb':name==='copyPromptNegative'||name==='copyFullBody'?['prompt','negative']:name==='copyPrompt'||name==='copyPromptCustom'?['prompt']:['before','prompt','negative','thumb'];
+      var resolution=PLX.resolveVariables(p,context,context==='after'?valuesFor(p):{},Array.isArray(scope)?scope:[scope]);
       if(!resolution.ok){toast(resolution.errors.join(' '),true);return;}
     }
     if (btn && btn.dataset.copyPreview) {
       var displayed = copyPreviewText(btn, btn.dataset.copyPreview);
-      var resolved=PLX.resolveVariables(p,S.mode==='customized'?'after':'copy',S.mode==='customized'?valuesFor(p):{});
+      var resolved=PLX.resolveVariables(p,S.mode==='customized'?'after':'copy',S.mode==='customized'?valuesFor(p):{},Array.isArray(scope)?scope:[scope]);
       if(!resolved.ok){toast(resolved.errors.join(' '),true);return;}
       if (!hasText(displayed)) { toast('Nothing to copy — preview unavailable', true); return; }
       copyText(displayed, btn); return;
