@@ -10864,13 +10864,19 @@ body.item-page,.item .mgs-prompt-hero,.mgs-prompt-hero{max-width:100% !important
       }
       if(!uc.getAttribute('data-title')){ uc.setAttribute('data-title', hero.getAttribute('data-title')||document.title); }
       function heroFallbackCopy(text){
-        try{ var ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }catch(e){}
+        var ta=document.createElement('textarea'),ok=false;
+        try{ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();ok=!!document.execCommand('copy');}catch(e){ok=false;}finally{if(ta.parentNode)ta.parentNode.removeChild(ta);}
+        return ok;
       }
       function heroCopy(text, btn){
-        if(!text){ return; }
-        function finish(){ if(window.updateCopyCounter){ window.updateCopyCounter(uc); } if(window.uc2TrackCopy){ window.uc2TrackCopy(uc); } if(window.doCopyFeedback){ window.doCopyFeedback(btn); } }
-        if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(finish,function(){ heroFallbackCopy(text); finish(); }); }
-        else { heroFallbackCopy(text); finish(); }
+        var buttonKind=btn&&btn.getAttribute('data-mgs-hero'),kind=buttonKind==='copy-neg'?'negative':buttonKind==='copy-all'?'all':'prompt',sections=kind==='negative'?['negative']:kind==='all'?['prompt','negative']:['prompt'];
+        var resolved=window.mgsResolvePrompt&&window.mgsResolvePrompt(uc,'copy',{__sections:sections});
+        if(!resolved||!resolved.ok){if(window.showToast)window.showToast(resolved&&resolved.error||'Prompt resolver unavailable. Copy blocked.');return Promise.resolve(false);}
+        text=kind==='negative'?resolved.fields.negative:kind==='all'?resolved.fields.prompt+(resolved.fields.negative?'\n\nNegative Prompt:\n'+resolved.fields.negative:''):resolved.fields.prompt;if(!text){if(window.showToast)window.showToast('Nothing to copy');return Promise.resolve(false);}
+        function finish(){if(window.updateCopyCounter)window.updateCopyCounter(uc);if(window.uc2TrackCopy)window.uc2TrackCopy(uc);if(window.doCopyFeedback)window.doCopyFeedback(btn);return true;}
+        function fail(){if(window.showToast)window.showToast('Copy failed — clipboard unavailable.');return false;}
+        if(navigator.clipboard&&navigator.clipboard.writeText){try{return Promise.resolve(navigator.clipboard.writeText(text)).then(finish,function(){return heroFallbackCopy(text)?finish():fail();});}catch(e){return Promise.resolve(heroFallbackCopy(text)?finish():fail());}}
+        return Promise.resolve(heroFallbackCopy(text)?finish():fail());
       }
       function bothText(){ var all=promptText||''; if(negativeText){ all+=(all?'\n\n':'')+'Negative Prompt:\n'+negativeText; } return all; }
       function bind(sel, fn){ var el=hero.querySelector('[data-mgs-hero="'+sel+'"]'); if(el){ el.addEventListener('click', fn); } return el; }
@@ -18388,6 +18394,13 @@ function cpBuildPopup() {
     container.appendChild(group);
   }
 
+  var state=cpInitializeDefaultState();
+  if(state.ok){
+    cpCurrentData.selections=Object.assign({},cpCurrentData.working_values||{});
+    var selects=container.querySelectorAll('.cp-var-select'),inputs=container.querySelectorAll('.cp-custom-input');
+    for(var si=0;si<selects.length;si++){var sn=selects[si].getAttribute('data-var'),sv=cpCurrentData.working_values[sn]||'';selects[si].value=Array.prototype.some.call(selects[si].options,function(o){return o.value===sv;})?sv:'';}
+    for(var ii=0;ii<inputs.length;ii++){var inn=inputs[ii].getAttribute('data-var'),iv=cpCurrentData.working_values[inn]||'',sel=container.querySelector('.cp-var-select[data-var="'+inn+'"]');inputs[ii].value=sel&&Array.prototype.some.call(sel.options,function(o){return o.value===iv;})?'':iv;}
+  }
   cpUpdatePreview();
   cpUpdateCounter();
 }
@@ -18397,10 +18410,11 @@ function cpOnSelect(sel) {
   var name = sel.getAttribute('data-var');
   if (sel.value) {
     cpCurrentData.selections[name] = sel.value;
+    cpInitializeDefaultState(); cpCurrentData.manual_overrides[name]=sel.value; cpCurrentData.working_values[name]=sel.value;
     var custom = sel.parentElement.querySelector('.cp-custom-input');
     if (custom) custom.value = '';
   } else {
-    delete cpCurrentData.selections[name];
+    delete cpCurrentData.selections[name]; cpInitializeDefaultState(); delete cpCurrentData.manual_overrides[name]; if(cpCurrentData.original_defaults&&cpCurrentData.original_defaults[name]!==undefined)cpCurrentData.working_values[name]=cpCurrentData.original_defaults[name];
   }
   cpUpdatePreview();
   cpUpdateCounter();
@@ -18411,33 +18425,67 @@ function cpOnCustom(inp) {
   var val = inp.value.trim();
   if (val) {
     cpCurrentData.selections[name] = val;
+    cpInitializeDefaultState(); cpCurrentData.manual_overrides[name]=val; cpCurrentData.working_values[name]=val;
     var sel = inp.closest('.cp-var-group').querySelector('.cp-var-select');
     if (sel) sel.value = '';
   } else {
-    delete cpCurrentData.selections[name];
+    delete cpCurrentData.selections[name]; cpInitializeDefaultState(); delete cpCurrentData.manual_overrides[name]; if(cpCurrentData.original_defaults&&cpCurrentData.original_defaults[name]!==undefined)cpCurrentData.working_values[name]=cpCurrentData.original_defaults[name];
   }
   cpUpdatePreview();
   cpUpdateCounter();
 }
 
+// Section 14 is the sole source for Customize defaults and preview values.
+function cpContractData() {
+  var card=cpResolveTargetCard(), raw='', node=null;
+  if(!card)return {ok:false,error:'Prompt card is unavailable.'};
+  if(!card._parsedPrompt)card._parsedPrompt=cpCurrentData.rawMainPrompt||cpCurrentData.mainPrompt||'';
+  if(!card._parsedNegativePrompt)card._parsedNegativePrompt=cpCurrentData.rawNegPrompt||cpCurrentData.negativePrompt||'';
+  raw=card.getAttribute('data-mgs-contract')||'';
+  if(!raw){node=card.querySelector&&card.querySelector('.mgs-prompt-contract[data-contract]');raw=node&&node.getAttribute('data-contract')||'';}
+  if(!raw)return {ok:false,error:'Section 14 Shared Data Contract is missing. Fill and copy are blocked.'};
+  try{var data=JSON.parse(raw);if(data.version!=='1.0'||!Array.isArray(data.variables))throw new Error('invalid contract');return {ok:true,card:card,data:data};}
+  catch(e){return {ok:false,error:'Section 14 Shared Data Contract is malformed.'};}
+}
+function cpInitializeDefaultState(force) {
+  if(!force&&cpCurrentData.original_defaults&&cpCurrentData.working_values)return {ok:true,card:cpResolveTargetCard()};
+  var contract=cpContractData();if(!contract.ok)return contract;
+  var defaults=Object.create(null),map=Object.create(null),vars=contract.data.variables,types=['Prompt-Specific','Reusable','Conditional'],appliesAllowed=['before','prompt','negative','thumb','all','none'];
+  for(var i=0;i<vars.length;i++){
+    var v=vars[i];if(!v||!v.name||map[v.name])return {ok:false,error:'Section 14 has an empty or duplicate variable mapping.'};
+    if(types.indexOf(v.type)<0||!Array.isArray(v.applies)||!v.applies.length||v.applies.some(function(x){return appliesAllowed.indexOf(x)<0;})||v.applies.indexOf('all')>=0&&v.applies.length>1||v.applies.indexOf('none')>=0&&v.applies.length>1)return {ok:false,error:'Section 14 mapping for ['+v.name+'] is invalid.'};
+    if(!v.before||!v.after||!v.copy||[v.before,v.after,v.copy].some(function(x){return /^(?:n\/a|none|null|undefined)$/i.test(String(x||'').trim());}))return {ok:false,error:'Section 14 defaults for ['+v.name+'] are missing or invalid.'};
+    if(v.type==='Conditional'&&!/^\[[^\]]+\]\s*(?:=|!=|is set|is not set)(?:\s+.*)?$/i.test(v.when||''))return {ok:false,error:'Section 14 condition for ['+v.name+'] is invalid.'};
+    var decl=cpCurrentData.variables.filter(function(x){return x.name===v.name;})[0];
+    if(decl&&decl.options&&decl.options.length&&[v.before,v.after,v.copy].some(function(x){return decl.options.indexOf(x)<0;}))return {ok:false,error:'Section 14 defaults for ['+v.name+'] do not match its Step 4 options.'};
+    map[v.name]=v;defaults[v.name]=v.after;
+  }
+  for(var j=0;j<cpCurrentData.variables.length;j++)if(!map[cpCurrentData.variables[j].name])return {ok:false,error:'Step 4 variable ['+cpCurrentData.variables[j].name+'] has no Section 14 defaults.'};
+  for(var ci=0;ci<vars.length;ci++)if(vars[ci].type==='Conditional'){var cm=/^\[([^\]]+)\]\s*(?:=|!=|is set|is not set)(?:\s+.*)?$/i.exec(vars[ci].when||'');if(!cm||!map[cm[1]])return {ok:false,error:'Section 14 conditional dependency for ['+vars[ci].name+'] is missing or invalid.'};}
+  cpCurrentData.original_defaults=defaults;
+  cpCurrentData.working_values=Object.assign(Object.create(null),defaults);
+  cpCurrentData.manual_overrides=cpCurrentData.manual_overrides||Object.create(null);
+  return {ok:true,card:contract.card};
+}
+function cpEffectiveValues() {
+  var state=cpInitializeDefaultState();if(!state.ok)return state;
+  return {ok:true,card:state.card,values:Object.assign({},cpCurrentData.working_values||{},cpCurrentData.manual_overrides||{})};
+}
+function cpRenderResolvedText(text,values) {
+  var candidates=Object.keys(values||{}).map(function(k){return String(values[k]||'');}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).sort(function(a,b){return b.length-a.length;}),source=String(text||''),html='';
+  for(var i=0;i<source.length;){var found=null;for(var j=0;j<candidates.length;j++)if(source.slice(i,i+candidates[j].length)===candidates[j]){found=candidates[j];break;}if(found){var safe=cpEscapeHtml(found);html+='<span class="cp-bracket-filled cp-hl-filled">'+safe+'</span>';i+=found.length;}else{html+=cpEscapeHtml(source.charAt(i));i++;}}
+  return html;
+}
 // ===== LIVE PREVIEW =====
 function cpUpdatePreview() {
-  var main = cpEscapeHtml(cpCurrentData.mainPrompt);
-
-  for (var i = 0; i < cpCurrentData.variables.length; i++) {
-    var v = cpCurrentData.variables[i];
-    var escBracket = cpEscapeHtml(v.bracket);
-    var regex = new RegExp(cpEscapeRegex(escBracket), 'g');
-
-    if (cpCurrentData.selections[v.name]) {
-      main = main.replace(regex, '<span class="cp-bracket-filled cp-hl-filled">' + cpEscapeHtml(cpCurrentData.selections[v.name]) + '</span>');
-    } else {
-      main = main.replace(regex, '<span class="cp-bracket-unfilled cp-hl-unfilled">' + escBracket + '</span>');
-    }
-  }
-
-  document.getElementById('cpPreviewMain').innerHTML = main;
-  document.getElementById('cpPreviewNegative').textContent = cpCurrentData.negativePrompt || '(No negative prompt)';
+  var mainNode=document.getElementById('cpPreviewMain'),negNode=document.getElementById('cpPreviewNegative');
+  if(!mainNode||!negNode)return;
+  var state=cpEffectiveValues();
+  if(!state.ok){mainNode.textContent=cpCurrentData.rawMainPrompt||cpCurrentData.mainPrompt||'';negNode.textContent=cpCurrentData.rawNegPrompt||cpCurrentData.negativePrompt||'';return;}
+  var resolved=window.mgsResolvePrompt&&window.mgsResolvePrompt(state.card,'after',Object.assign({},state.values,{__sections:['prompt','negative']}));
+  if(!resolved||!resolved.ok){mainNode.textContent=cpCurrentData.rawMainPrompt||cpCurrentData.mainPrompt||'';negNode.textContent=cpCurrentData.rawNegPrompt||cpCurrentData.negativePrompt||'';return;}
+  mainNode.innerHTML=cpRenderResolvedText(resolved.fields.prompt||'',state.values);
+  negNode.innerHTML=cpRenderResolvedText(resolved.fields.negative||'(No negative prompt)',state.values);
 }
 
 // ===== COUNTER (Fixed Colors) =====
@@ -18464,19 +18512,15 @@ function cpUpdateCounter() {
 
 // ===== QUICK FILL =====
 function quickFillAllVars() {
-  for (var i = 0; i < cpCurrentData.variables.length; i++) {
-    var v = cpCurrentData.variables[i];
-    if (v.options.length > 0 && !cpCurrentData.selections[v.name]) {
-      cpCurrentData.selections[v.name] = v.options[0];
-    }
-  }
-  var selects = document.querySelectorAll('.cp-var-select');
-  for (var i = 0; i < selects.length; i++) {
-    var name = selects[i].getAttribute('data-var');
-    if (cpCurrentData.selections[name]) selects[i].value = cpCurrentData.selections[name];
-  }
-  cpUpdatePreview();
-  cpUpdateCounter();
+  var state=cpInitializeDefaultState(true);
+  if(!state.ok){cpShowToast('Fill blocked — '+state.error);return false;}
+  cpCurrentData.working_values=Object.assign(Object.create(null),cpCurrentData.original_defaults);
+  cpCurrentData.manual_overrides=Object.create(null);
+  cpCurrentData.selections=Object.assign({},cpCurrentData.original_defaults);
+  var selects=document.querySelectorAll('.cp-var-select'),inputs=document.querySelectorAll('.cp-custom-input');
+  for(var i=0;i<selects.length;i++){var sn=selects[i].getAttribute('data-var'),sv=cpCurrentData.working_values[sn]||'';selects[i].value=Array.prototype.some.call(selects[i].options,function(o){return o.value===sv;})?sv:'';}
+  for(var j=0;j<inputs.length;j++){var iname=inputs[j].getAttribute('data-var'),ival=cpCurrentData.working_values[iname]||'',select=document.querySelector('.cp-var-select[data-var="'+iname+'"]');inputs[j].value=select&&Array.prototype.some.call(select.options,function(o){return o.value===ival;})?'':ival;}
+  cpUpdatePreview();cpUpdateCounter();return true;
 }
 
 // ===== COPY (Phase 23 Copy Counter Sync) =====
@@ -18572,14 +18616,15 @@ function cpFallbackCopy(text) {
 
 // ===== RESET =====
 function resetCustomizePrompt() {
-  cpCurrentData.selections = {};
-  var selects = document.querySelectorAll('.cp-var-select');
-  for (var i = 0; i < selects.length; i++) selects[i].value = '';
-  var inputs = document.querySelectorAll('.cp-custom-input');
-  for (var i = 0; i < inputs.length; i++) inputs[i].value = '';
-  cpUpdatePreview();
-  cpUpdateCounter();
-  cpShowToast('\u21BA Reset done');
+  var state=cpInitializeDefaultState(true);
+  if(!state.ok){cpShowToast('Reset blocked — '+state.error);return false;}
+  cpCurrentData.working_values=Object.assign(Object.create(null),cpCurrentData.original_defaults);
+  cpCurrentData.manual_overrides=Object.create(null);
+  cpCurrentData.selections=Object.assign({},cpCurrentData.original_defaults);
+  var selects=document.querySelectorAll('.cp-var-select'),inputs=document.querySelectorAll('.cp-custom-input');
+  for(var i=0;i<selects.length;i++){var name=selects[i].getAttribute('data-var'),value=cpCurrentData.working_values[name]||'';selects[i].value=Array.prototype.some.call(selects[i].options,function(o){return o.value===value;})?value:'';}
+  for(var j=0;j<inputs.length;j++){var key=inputs[j].getAttribute('data-var'),v=cpCurrentData.working_values[key]||'',select=document.querySelector('.cp-var-select[data-var="'+key+'"]');inputs[j].value=select&&Array.prototype.some.call(select.options,function(o){return o.value===v;})?'':v;}
+  cpUpdatePreview();cpUpdateCounter();cpShowToast('↺ Reset to Section 14 defaults');return true;
 }
 
 // ===== CLOSE =====
@@ -18871,8 +18916,10 @@ function openCustomizePromptPopup(triggerEl) {
     negativePrompt: negPrompt,
     variables: variables || [],
     vars: varsMap,
-    selections: {}
+    selections: {}, original_defaults: null, working_values: null, manual_overrides: Object.create(null)
   };
+  if(targetCard){targetCard._parsedPrompt=mainPrompt;targetCard._parsedNegativePrompt=negPrompt;}
+  cpInitializeDefaultState(true);
   window.cpActiveState = cpCurrentData;
 
   // 4. Render Popup Immediately
@@ -18899,6 +18946,7 @@ function openCustomizePromptPopup(triggerEl) {
     cpFetchVariablesFromPostUrl(postUrl, mainPrompt, negPrompt, function(fetchedVars) {
       if (fetchedVars && fetchedVars.length > 0) {
         cpCurrentData.variables = fetchedVars;
+        cpCurrentData.original_defaults=null;cpCurrentData.working_values=null;cpInitializeDefaultState(true);
         var vm = {};
         for (var fi = 0; fi < fetchedVars.length; fi++) {
           var fItem = fetchedVars[fi];
@@ -18991,7 +19039,7 @@ function cpFetchVariablesFromPostUrl(url, mainPrompt, negPrompt, callback) {
   window.copyPromptOnly=function(btn){var c=cardFor(btn),r=resolve(c,'copy',{__sections:['prompt']});closeMenu(btn);if(!r.ok){window.showToast&&window.showToast(r.error);return;}copy(r.fields.prompt,btn,c);};
   window.copyNegativePrompt=function(btn){var c=cardFor(btn),r=resolve(c,'copy',{__sections:['negative']});closeMenu(btn);if(!r.ok){window.showToast&&window.showToast(r.error);return;}copy(r.fields.negative,btn,c);};
   window.copyAllPrompt=function(btn){var c=cardFor(btn),r=resolve(c,'copy',{__sections:['prompt','negative']});closeMenu(btn);if(!r.ok){window.showToast&&window.showToast(r.error);return;}copy(r.fields.prompt+(r.fields.negative?'\n\nNegative Prompt:\n'+r.fields.negative:''),btn,c);};
-  window.copyCustomizedPrompt=function(type){var card=window.cpResolveTargetCard&&window.cpResolveTargetCard(),manual=window.cpCurrentData&&window.cpCurrentData.selections||{},secs=type==='negative'?['negative']:type==='main'?['prompt']:['prompt','negative'],r=resolve(card,'after',Object.assign({},manual,{__sections:secs}));if(!r.ok){window.cpShowToast&&window.cpShowToast(r.error);return Promise.resolve(false);}var text=type==='negative'?r.fields.negative:type==='main'?r.fields.prompt:'PROMPT:\n'+r.fields.prompt+(r.fields.negative?'\n\nNEGATIVE PROMPT:\n'+r.fields.negative:'');return copy(text,null,card);};
+  window.copyCustomizedPrompt=function(type){var card=window.cpResolveTargetCard&&window.cpResolveTargetCard(),effective=window.cpEffectiveValues&&window.cpEffectiveValues();if(!effective||!effective.ok){window.cpShowToast&&window.cpShowToast('Copy blocked — '+(effective&&effective.error||'Section 14 defaults are unavailable.'));return Promise.resolve(false);}var manual=effective.values,secs=type==='negative'?['negative']:type==='main'?['prompt']:['prompt','negative'],r=resolve(card,'after',Object.assign({},manual,{__sections:secs}));if(!r.ok){window.cpShowToast&&window.cpShowToast(r.error);return Promise.resolve(false);}var text=type==='negative'?r.fields.negative:type==='main'?r.fields.prompt:'PROMPT:\n'+r.fields.prompt+(r.fields.negative?'\n\nNEGATIVE PROMPT:\n'+r.fields.negative:'');return copy(text,null,card);};
   document.querySelectorAll('.universal-card').forEach(function(card){
     var media=card.querySelector('.universal-media'),meta=media&&media.querySelector('.mgs-prompt-contract[data-contract]');
     if(meta){var data=meta.getAttribute('data-contract');try{var parsed=JSON.parse(data);if(parsed&&parsed.version==='1.0')card.setAttribute('data-mgs-contract',data);}catch(e){card.setAttribute('data-mgs-contract','!invalid!');}}

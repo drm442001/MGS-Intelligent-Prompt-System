@@ -2813,7 +2813,7 @@ var PLX = (function () {
     var mode = S.customMode[pkey(p)] || {};
     var out = [];
     an.vars.forEach(function (v) {
-      var selVal = vals[v.name] !== undefined ? vals[v.name] : (v.options[0] || '');
+      var selVal = vals[v.name] !== undefined ? vals[v.name] : '';
       var inCustom = (selVal && v.options.indexOf(selVal) === -1) || !!mode[v.name];
       var customSel = inCustom ? '__custom__' : selVal;
       var safe = v.name.replace(/[^a-zA-Z0-9]/g, '_');
@@ -3822,7 +3822,7 @@ var PLX = (function () {
       if (t.disabled) return;
       S.mode = t.dataset.mode; S.dirty = { library: true, image: true, publisher: true }; render(); return;
     }
-    if (a === 'filldefaults') { if(p){var md=PLX.parseSection14(p.raw.defaults||p.fields.defaults||''), fill={};md.vars.forEach(function(v){if(v.after)fill[v.name]=v.after;});S.custom[pkey(p)]=fill;S.mode='customized';touch(p);S.dirty={library:true,image:true,publisher:true};render();notice('ok','Loaded Section 14 AI-recommended defaults.');} return; }
+    if (a === 'filldefaults') { if(p){var md=PLX.parseSection14(p.raw.defaults||p.fields.defaults||''),fill={},map=Object.create(null),problems=md.errors.map(function(e){return 'Section 14 line '+e.line+': '+e.reason;});if(p.libTier==='v5.2'&&!String(p.raw.defaults||p.fields.defaults||'').trim())problems.push('Section 14 is required for v5.2.');md.vars.forEach(function(v){if(map[v.name])problems.push('Duplicate Section 14 mapping for ['+v.name+'].');map[v.name]=v;if(!v.after)problems.push('['+v.name+'] has no AFTER_DEFAULT.');var decl=(p.custom&&p.custom.vars||[]).filter(function(x){return x.name===v.name;})[0];if(decl&&decl.options&&decl.options.length&&[v.before,v.after,v.copy].some(function(x){return decl.options.indexOf(x)<0;}))problems.push('['+v.name+'] has a default outside the Step 4 options.');if(v.after)fill[v.name]=v.after;});(p.custom&&p.custom.vars||[]).forEach(function(v){if(!map[v.name])problems.push('Step 4 variable ['+v.name+'] has no Section 14 mapping.');});if(problems.length){notice('error',problems.join(' '));return;}S.custom[pkey(p)]=fill;S.mode='customized';touch(p);S.dirty={library:true,image:true,publisher:true};render();notice('ok','Loaded Section 14 AI-recommended defaults.');} return; }
     if (a === 'clearvars') { if (p) { delete S.custom[pkey(p)]; delete S.customMode[pkey(p)]; S.mode = 'original'; touch(p); S.dirty = { library: true, image: true, publisher: true }; render(); notice('info', 'Customization cleared — all copies return to byte-exact library text.'); } return; }
     if (a === 'suffix') {
       if (p) { p.suffix = t.dataset.suffix; touch(p); S.dirty = { library: true, image: true, publisher: true }; render(); }
