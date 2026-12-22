@@ -18919,8 +18919,8 @@ function openCustomizePromptPopup(triggerEl) {
     selections: {}, original_defaults: null, working_values: null, manual_overrides: Object.create(null)
   };
   if(targetCard){targetCard._parsedPrompt=mainPrompt;targetCard._parsedNegativePrompt=negPrompt;}
-  cpInitializeDefaultState(true);
   window.cpActiveState = cpCurrentData;
+  cpInitializeDefaultState(true);
 
   // 4. Render Popup Immediately
   if (typeof cpBuildPopup === 'function') cpBuildPopup();
