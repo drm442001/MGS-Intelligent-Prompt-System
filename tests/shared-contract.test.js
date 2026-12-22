@@ -4,7 +4,7 @@ const path = require('node:path');
 const { JSDOM } = require('/tmp/mgs-test/node_modules/jsdom');
 
 const root = path.resolve(__dirname, '..');
-const enginePath = path.join(root, 'Prompt Library Engine v2.5.5.html');
+const enginePath = path.join(root, 'Prompt Library Engine v2.5.6.html');
 const engine = fs.readFileSync(enginePath, 'utf8');
 const template = fs.readFileSync(path.join(root, 'Template v5.2.md'), 'utf8');
 const appScript = engine.match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -76,6 +76,19 @@ test('Blogger card resolver script has no exposed Before field in public card co
   const theme=fs.readFileSync(path.join(root,'Blogger XML Theme v1.0.xml'),'utf8');
   assert.match(theme,/Shared Data Contract v1\.0/); assert.match(theme,/data-mgs-contract/); assert.match(theme,/function resolve\(card,kind,manual\)/);
   assert.match(theme,/data-mgs-hero/);
+});
+test('legacy metadata bridge refuses missing Step 4 declarations/defaults and does not mutate prompt bodies', () => {
+  const theme=fs.readFileSync(path.join(root,'Blogger XML Theme v1.0.xml'),'utf8');
+  const bridge=theme.slice(theme.indexOf('function cpBuildLegacyContractMetadata'),theme.indexOf('window.cpBuildLegacyContractMetadata'));
+  assert.match(bridge,/no parsed Step 4 declaration\/options/);
+  assert.match(bridge,/missing one or more explicit before, after, or copy defaults/);
+  assert.match(bridge,/mgsResolvePrompt\(probe, 'copy'/);
+  assert.match(bridge,/metadata:null/);
+  assert.doesNotMatch(bridge,/innerHTML\s*=|textContent\s*=/);
+});
+test('Engine v2.5.6 is the tested import target', () => {
+  assert.equal(path.basename(enginePath),'Prompt Library Engine v2.5.6.html');
+  for (const count of [9,13]) assert.ok(app.normalizeImportedLibrary(legacyMd(count),'legacy-'+count).prompts.length);
 });
 
 (async()=>{

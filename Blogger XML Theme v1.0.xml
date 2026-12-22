@@ -9155,6 +9155,56 @@ function cpCombinePromptAndStep4(mainPrompt, negPrompt, step4Map) {
 }
 window.cpCombinePromptAndStep4 = cpCombinePromptAndStep4;
 
+/*
+ * Safe compatibility bridge for legacy cards. This is intentionally a metadata
+ * builder only: it never changes post-body text, infers defaults from option
+ * order, or installs a contract. Callers must provide an explicit Section 14
+ * mapping for every placeholder; the resulting contract is validated by the
+ * same strict resolver used by copy/customize.
+ */
+function cpBuildLegacyContractMetadata(mainPrompt, negativePrompt, step4Text, suppliedMappings) {
+  var declarations = cpParseStep4MapFromText(step4Text || '');
+  var variables = cpCombinePromptAndStep4(mainPrompt || '', negativePrompt || '', declarations);
+  var errors = [], mappings = Object.create(null), inputs = Array.isArray(suppliedMappings) ? suppliedMappings : [];
+  inputs.forEach(function(mapping) {
+    if (!mapping || typeof mapping.name !== 'string' || !mapping.name.trim()) {
+      errors.push('A Section 14 mapping has no variable name.'); return;
+    }
+    if (mappings[mapping.name]) errors.push('Duplicate Section 14 mapping for [' + mapping.name + '].');
+    mappings[mapping.name] = mapping;
+  });
+  variables.forEach(function(variable) {
+    var mapping = mappings[variable.name];
+    if (!variable.options.length) errors.push('[' + variable.name + '] is used by the prompt but has no parsed Step 4 declaration/options. Add the original Step 4 declaration before migration.');
+    if (!mapping) { errors.push('[' + variable.name + '] has no explicit Section 14 mapping. Supply type, applies, when (if Conditional), before, after, and copy.'); return; }
+    if (!mapping.before || !mapping.after || !mapping.copy) errors.push('[' + variable.name + '] is missing one or more explicit before, after, or copy defaults.');
+    if (variable.options.length && [mapping.before, mapping.after, mapping.copy].some(function(value) { return variable.options.indexOf(value) < 0; })) errors.push('[' + variable.name + '] defaults must exactly match declared Step 4 options.');
+  });
+  Object.keys(mappings).forEach(function(name) {
+    if (!variables.some(function(variable) { return variable.name === name; })) errors.push('[' + name + '] has a Section 14 mapping but is not used by the prompt.');
+  });
+  if (errors.length) return {ok:false, errors:errors, metadata:null};
+  var contract = {version:'1.0', variables:variables.map(function(variable) {
+    var source = mappings[variable.name], out = {name:variable.name, type:source.type, applies:source.applies, before:source.before, after:source.after, copy:source.copy};
+    if (source.when) out.when = source.when;
+    if (variable.options.length) out.options = variable.options.slice();
+    return out;
+  })};
+  var metadata = JSON.stringify(contract);
+  if (typeof window.mgsResolvePrompt === 'function' && document && document.createElement) {
+    var probe = document.createElement('div');
+    probe.setAttribute('data-mgs-contract', metadata);
+    probe._parsedPrompt = mainPrompt || '';
+    probe._parsedNegativePrompt = negativePrompt || '';
+    var checked = window.mgsResolvePrompt(probe, 'copy', {__sections:['prompt','negative']});
+    if (!checked || !checked.ok) return {ok:false, errors:['Generated metadata failed strict Shared Data Contract validation: ' + (checked && checked.error || 'unknown validation error')], metadata:null};
+  } else {
+    return {ok:false, errors:['Strict Shared Data Contract resolver is not initialized; metadata was not generated.'], metadata:null};
+  }
+  return {ok:true, errors:[], metadata:metadata};
+}
+window.cpBuildLegacyContractMetadata = cpBuildLegacyContractMetadata;
+
 function cpParseStep4(postBodyElement) {
   var variables = [];
   if (!postBodyElement) return variables;
