@@ -18368,7 +18368,10 @@ function cpParseOptions(str) {
     .trim()
     .replace(/[`.,;]+$/, '');
 
-  // Split by Pipe (|), Comma (,), or standalone word "or"
+  var placeholder = '§§URL_DBL_SLASH§§';
+  clean = clean.replace(/:\/\//g, placeholder);
+  clean = clean.replace(/\s*\/\s*/g, '|');
+  clean = clean.replace(new RegExp(placeholder, 'g'), '://');
   var parts = clean.split(/[,|]|\bor\b/gi);
   var result = [];
 
@@ -18493,14 +18496,34 @@ function cpContractData() {
   if(!card._parsedNegativePrompt)card._parsedNegativePrompt=cpCurrentData.rawNegPrompt||cpCurrentData.negativePrompt||'';
   raw=card.getAttribute('data-mgs-contract')||'';
   if(!raw){node=card.querySelector&&card.querySelector('.mgs-prompt-contract[data-contract]');raw=node&&node.getAttribute('data-contract')||'';}
-  if(!raw)return {ok:false,error:'Section 14 Shared Data Contract is missing. Fill and copy are blocked.'};
+  if(!raw){
+    return {ok:true, legacy:true, card:card, data:{version:'1.0', variables:[]}};
+  }
   try{var data=JSON.parse(raw);if(data.version!=='1.0'||!Array.isArray(data.variables))throw new Error('invalid contract');return {ok:true,card:card,data:data};}
   catch(e){return {ok:false,error:'Section 14 Shared Data Contract is malformed.'};}
 }
 function cpInitializeDefaultState(force) {
   if(!force&&cpCurrentData.original_defaults&&cpCurrentData.working_values)return {ok:true,card:cpResolveTargetCard()};
   var contract=cpContractData();if(!contract.ok)return contract;
-  var defaults=Object.create(null),map=Object.create(null),vars=contract.data.variables,types=['Prompt-Specific','Reusable','Conditional'],appliesAllowed=['before','prompt','negative','thumb','all','none'];
+  var vars = (contract.data && contract.data.variables) ? contract.data.variables : [];
+
+  if(contract.legacy || !vars.length){
+    var defaults = Object.create(null);
+    for(var li=0; li<(cpCurrentData.variables||[]).length; li++){
+      var dv = cpCurrentData.variables[li];
+      if(!dv || !dv.name) continue;
+      if(dv.options && dv.options.length){
+        defaults[dv.name] = dv.options[0];
+      }
+    }
+    cpCurrentData.original_defaults = defaults;
+    cpCurrentData.working_values = Object.assign(Object.create(null), defaults);
+    cpCurrentData.manual_overrides = cpCurrentData.manual_overrides || Object.create(null);
+    cpCurrentData.__legacy_no_contract = true;
+    return {ok:true, card:contract.card, legacy:true};
+  }
+
+  var defaults=Object.create(null),map=Object.create(null),types=['Prompt-Specific','Reusable','Conditional'],appliesAllowed=['before','prompt','negative','thumb','all','none'];
   for(var i=0;i<vars.length;i++){
     var v=vars[i];if(!v||!v.name||map[v.name])return {ok:false,error:'Section 14 has an empty or duplicate variable mapping.'};
     if(types.indexOf(v.type)<0||!Array.isArray(v.applies)||!v.applies.length||v.applies.some(function(x){return appliesAllowed.indexOf(x)<0;})||v.applies.indexOf('all')>=0&&v.applies.length>1||v.applies.indexOf('none')>=0&&v.applies.length>1)return {ok:false,error:'Section 14 mapping for ['+v.name+'] is invalid.'};
@@ -19067,6 +19090,28 @@ function cpFetchVariablesFromPostUrl(url, mainPrompt, negPrompt, callback) {
     if(!contract)return {ok:false,error:'Shared Data Contract metadata is malformed.'};
     if(contract.version!=='1.0'||!Array.isArray(contract.variables))return {ok:false,error:'Shared Data Contract v1.0 metadata is missing or invalid.'};
     var vars=contract.variables,declared=Object.create(null),validTypes=['Prompt-Specific','Reusable','Conditional'],validApplies=['before','prompt','negative','thumb','all','none'];
+    var manualMap = Object.create(null);
+    if(manual){
+      Object.keys(manual).forEach(function(k){
+        if(k==='__sections') return;
+        var v = String(manual[k]||'').trim();
+        if(!v) return;
+        manualMap[k] = v;
+        manualMap[k.toLowerCase()] = v;
+      });
+    }
+
+    if(!vars.length){
+      var sections = requested || ['prompt','negative'];
+      sections.forEach(function(section){
+        var src = String(fields[section] || '');
+        fields[section] = src.replace(/\[([^\]\[]+)\]/g, function(_, tokenName){
+          var mv = manualMap[tokenName] || manualMap[String(tokenName).toLowerCase()];
+          return mv ? mv : ('[' + tokenName + ']');
+        });
+      });
+      return {ok:true, fields:fields, legacy:true};
+    }
     vars.forEach(function(v){if(!v||typeof v.name!=='string'||!v.name.trim()||declared[v.name]){errors.push('Section 14: empty or duplicate variable mapping.');return;}declared[v.name]=v;});
     var sections=requested||['prompt','negative'],ctx=kind||'copy';
     function val(name,stack){var v=declared[name];if(!v||!v.before||!v.after||!v.copy||[v.before,v.after,v.copy].some(function(x){return /^(?:n\/a|none|null|undefined)$/i.test(String(x||'').trim());}))return null;if(v.options&&v.options.length&&[v.before,v.after,v.copy].some(function(x){return v.options.indexOf(x)<0;}))return null;if(stack[name])return null;stack[name]=1;var value=ctx==='before'?v.before:ctx==='after'?v.after:v.copy;if(v.type==='Conditional'){var m=/^\[([^\]]+)\]\s*(is set|is not set|=|!=)\s*(.*?)$/i.exec(v.when||''),dep=m&&declared[m[1]];if(!m||!dep){delete stack[name];return null;}var dv=val(m[1],stack);if(dv===null){delete stack[name];return null;}var op=m[2].toLowerCase(),yes=op==='is set'?!!dv:op==='is not set'?!dv:op==='='?String(dv).toLowerCase()===String(m[3]).trim().toLowerCase():String(dv).toLowerCase()!==String(m[3]).trim().toLowerCase();if(!yes){delete stack[name];return '';} }delete stack[name];if(manual&&manual[name]!=null&&String(manual[name]).trim())return String(manual[name]).trim();return value;}
