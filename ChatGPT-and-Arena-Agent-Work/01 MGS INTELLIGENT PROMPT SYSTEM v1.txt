@@ -1,0 +1,253 @@
+# MGS INTELLIGENT PROMPT SYSTEM v1.0 — INTEGRATED IMPLEMENTATION
+
+## ROLE
+Act as a Senior Frontend Engineer, JavaScript Engineer, Blogger XML Specialist and QA Engineer.
+
+Your task is to implement the already-approved and locked MGS Intelligent Prompt System v1.0 architecture directly in the existing project.
+
+**Do not redesign the architecture. Do not create additional planning phases. Do not spend time producing audit or planning documents. Implement, test and deliver.**
+
+## 1. SOURCE FILES — INSPECT THESE FIRST
+
+Use the actual latest repository files:
+
+1. Blogger XML Theme  
+https://raw.githubusercontent.com/drm442001/MGS-Intelligent-Prompt-System/refs/heads/main/Blogger%20XML%20Theme.xml
+
+2. Prompt Library Engine v2.5.5  
+https://raw.githubusercontent.com/drm442001/MGS-Intelligent-Prompt-System/refs/heads/main/Prompt%20Library%20Engine%20v2.5.5.html
+
+3. Prompt Library Template v5.0  
+https://raw.githubusercontent.com/drm442001/MGS-Intelligent-Prompt-System/refs/heads/main/Template%20v5.0.md
+
+Inspect the complete files and their dependencies before editing. Do not rely on old audit reports or assumptions about current code.
+
+## 2. BACKUP AND FILE SAFETY
+
+- Create an untouched backup of all three original files.
+- Never overwrite the only copy of an original.
+- Preserve existing working UI, design, CSS, buttons, workflows and branding.
+- Do not remove unrelated Blogger features or Engine functionality.
+- Make only changes required by the approved architecture.
+- Keep legacy 9-section and 13-section parsing backward compatible.
+- If any source file cannot be accessed, stop changes to that file and report the exact issue. Do not fabricate its contents.
+
+## 3. REQUIRED TARGET VERSIONS
+
+Implement these target files:
+
+- Prompt Library Template v5.2.md
+- Prompt Library Engine v2.5.6.html
+- Updated Blogger XML Theme (new revision; preserve original filename separately)
+
+All three must use one compatible Shared Data Contract v1.0.
+
+## 4. TEMPLATE v5.2 — 14-SECTION FORMAT
+
+Preserve existing approved sections and add Section 14.
+
+Required section order:
+
+1. POST TITLE
+2. INTRODUCTION
+3. BEFORE IMAGE PROMPT
+4. ALT TEXT - THUMBNAIL IMAGE
+5. ALT TEXT - BEFORE / AFTER IMAGES
+6. PROMPT
+7. NEGATIVE PROMPT
+8. COMPATIBLE AI TOOLS
+9. HOW TO USE THIS PROMPT
+10. THUMBNAIL IMAGE GENERATOR PROMPT
+11. LABELS (SEO)
+12. PERMALINK
+13. SEARCH DESCRIPTION
+14. RECOMMENDED VARIABLE DEFAULTS
+
+Section 14 must define recommended defaults for every applicable variable:
+
+- BEFORE_DEFAULT
+- AFTER_DEFAULT
+- COPY_DEFAULT
+
+Support these variable classifications:
+
+- Prompt-Specific
+- Reusable
+- Conditional
+
+Use a clearly documented, consistent Markdown grammar for Section 14. Ensure the parser can identify variable names, types, applicability and all three defaults without ambiguity.
+
+Do not silently invent defaults. If a required default is missing or invalid, the Engine must report it as an error.
+
+Preserve existing Template v5.0 rules unless they conflict with the approved architecture. Preserve legacy compatibility.
+
+## 5. ENGINE v2.5.6 — SHARED RESOLVER
+
+Implement one central variable-resolution system.
+
+Required conceptual state:
+
+- original_defaults: immutable original Section 14 defaults.
+- working_values: currently active customization values.
+- manual_overrides: explicit user-entered changes.
+- resolved_copy_values: final values resolved for a specific copy action.
+
+Rules:
+
+1. Direct Copy must use COPY_DEFAULT.
+2. BEFORE_DEFAULT is used for Before Image Prompt.
+3. AFTER_DEFAULT is used for the final/customized prompt context as defined by the approved variable mapping.
+4. Manual overrides apply only when the user explicitly edits values in Customize Prompt and chooses to copy the customized result.
+5. Fill All Defaults must load AI-recommended defaults, not the first Step 4 option.
+6. Reset must restore Original Defaults and clear manual overrides.
+7. Original Defaults must never be mutated by user edits.
+8. Conditional and not-applicable variables must be handled explicitly.
+9. Required variables without valid defaults must block copying.
+10. Do not silently substitute the first available Step 4 option.
+
+### Negative Prompt support
+
+- Resolve variables appearing in Negative Prompt too.
+- Apply the same validation rules.
+- Detect missing, malformed or unresolved variable tokens.
+- Do not leave raw placeholders in copied output.
+
+### Single shared resolver requirement
+
+All copy operations must call the same resolver and validation layer:
+
+- Copy Prompt
+- Copy Negative Prompt
+- Copy All
+- Customize Prompt Copy
+- Before Prompt Copy, if exposed
+- Thumbnail Prompt Copy, if exposed
+
+Do not maintain separate inconsistent replacement logic in individual buttons.
+
+### Missing Default = BLOCK
+
+If any required variable is missing, invalid, unmapped or unresolved:
+
+- Block the copy operation.
+- Show a clear error identifying the variable and affected section.
+- Do not strip unresolved placeholders.
+- Do not show a "Copy anyway?" bypass.
+- Do not increment copy counters.
+
+## 6. BLOGGER XML THEME INTEGRATION
+
+Integrate the same Shared Data Contract and resolver-compatible data into Blogger's public prompt cards.
+
+Public card requirements:
+
+- Main Prompt
+- Negative Prompt
+- How To Use
+
+Before Image Prompt must remain private and must not be exposed in the public card body.
+
+Ensure Section 14 defaults are available to public copy operations through a Blogger-compatible, XML-safe data mechanism.
+
+Review existing cached fields and copy payloads. Add only the necessary metadata. Do not break existing posts that do not yet have Section 14 data.
+
+All public copy buttons must use the same resolution and validation rules.
+
+Remove or disable any old conflicting raw-copy path that bypasses the resolver.
+
+### Clipboard correctness
+
+- Await Clipboard API success before showing success feedback.
+- Update copy counters only after confirmed successful copying.
+- If clipboard writing fails, show an error and do not report success.
+- Ensure Blogger XML escaping is correct for JavaScript, especially &, < and >.
+- Preserve Blogger XML validity and existing theme functionality.
+
+## 7. ENGINE PUBLISHER AND TEMPLATE CONSISTENCY
+
+- Update the embedded Download Template to exactly match standalone Template v5.2.
+- Update parser, validator, preview and exporter for all 14 sections.
+- Preserve legacy 9-section and 13-section imports.
+- Preserve the existing Blogger Publisher workflow and field mappings.
+- Section 3 BEFORE IMAGE PROMPT must remain private.
+- Public body must not accidentally include Section 3 or Section 14.
+- Section 14 defaults must be transferred through the approved metadata mechanism.
+- Do not claim direct Blogger API publishing unless it is actually implemented and verified.
+- Keep existing image role detection, SEO fields, labels and permalink workflows working.
+
+## 8. ERROR HANDLING AND USER EXPERIENCE
+
+- Keep the existing familiar UI and button placement wherever possible.
+- Do not introduce unnecessary screens or complex workflows.
+- Show understandable validation messages.
+- Identify missing variable, section and reason.
+- Preserve manual editing functionality.
+- Avoid internal scrolling or layout regressions in prompt content.
+- Ensure desktop and mobile compatibility.
+
+## 9. REQUIRED TESTING
+
+Run actual tests, not just static code review.
+
+At minimum verify:
+
+1. Template v5.2 parses all 14 sections.
+2. Section 14 defaults parse correctly.
+3. Legacy 9-section import still works.
+4. Legacy 13-section import still works.
+5. Existing 13-section libraries remain compatible.
+6. BEFORE_DEFAULT resolution works.
+7. AFTER_DEFAULT resolution works.
+8. COPY_DEFAULT resolution works.
+9. Negative Prompt variable resolution works.
+10. Fill All Defaults uses recommended defaults.
+11. Fill All Defaults does not select the first Step 4 option.
+12. Manual overrides work only in the intended customization workflow.
+13. Reset restores original defaults.
+14. Missing required default blocks copying.
+15. Invalid variable mapping blocks copying.
+16. Unresolved placeholders block copying.
+17. Copy Prompt uses the shared resolver.
+18. Copy Negative uses the shared resolver.
+19. Copy All uses the shared resolver.
+20. Clipboard failure does not show success or increment counters.
+21. Blogger public card does not expose Before Image Prompt.
+22. Blogger XML remains valid and can be parsed.
+23. Engine standalone and embedded templates are identical.
+24. Existing UI and responsive behavior remain functional.
+25. No new console errors or broken existing features.
+
+Also run a realistic end-to-end test using a sample 14-section prompt with multiple variables, including at least one Negative Prompt variable and one conditional variable.
+
+Report PASS/FAIL with actual test evidence. Never mark an unexecuted test as PASS.
+
+## 10. FINAL DELIVERABLES
+
+Deliver the actual modified files:
+
+1. Template v5.2.md
+2. Prompt Library Engine v2.5.6.html
+3. Updated Blogger XML Theme
+4. Original backup files
+
+Provide a concise final report containing:
+
+- Files modified
+- Main changes implemented
+- Tests actually executed and results
+- Any remaining failures or limitations
+- Exact filenames and locations of deliverables
+
+Do not create additional architecture documents, audit reports, phase plans or unnecessary documentation.
+
+## FINAL EXECUTION INSTRUCTION
+
+Start by inspecting the three actual source files. Then implement the complete integrated solution.
+
+Do not stop after writing a plan or describing what should be done.
+
+Do not ask the user to manually edit code.
+
+If a technical issue occurs, investigate and fix it within the scope of this task. Preserve all working functionality.
+
+**The goal is a working, tested and deliverable MGS Intelligent Prompt System v1.0 — not another planning exercise.**

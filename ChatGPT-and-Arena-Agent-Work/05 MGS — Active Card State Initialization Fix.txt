@@ -1,0 +1,29 @@
+# MGS — Active Card State Initialization Fix
+
+**Repository:** `drm442001/MGS-Intelligent-Prompt-System`  
+**Branch:** `arena/4284fac7-mgs-intelligent-prompt-system`  
+**Base Commit:** `94ae2d8d133ac0e34566bbf3362d1f0b8f4e72a1`
+
+### Problem
+In `Blogger XML Theme v1.0.xml`, function `openCustomizePromptPopup()` calls `cpInitializeDefaultState(true)` before updating `window.cpActiveState`.
+
+`cpResolveTargetCard()` prioritizes the previous `cpActiveState`, which can cause the newly opened prompt to load the previous prompt's Section 14 defaults.
+
+### Required Fix
+- Set the new `cpCurrentData` as the active state before calling `cpInitializeDefaultState(true)`.
+- Alternatively, safely pass the new target card explicitly to the initialization function.
+- Ensure all subsequent resolver operations use the currently opened card.
+- Do not change the locked architecture or unrelated features.
+
+### Regression Tests
+Test sequentially:
+1. Open Prompt A and verify its defaults.
+2. Close it and open Prompt B.
+3. Verify Prompt B uses only its own Section 14 defaults.
+4. Switch back to Prompt A and verify its defaults again.
+5. Test Quick Fill, Customize Preview, Reset and Copy on both prompts.
+6. Confirm no stale card references or cross-prompt values.
+
+Run existing regression tests again. Commit and push to the same branch. Return the new commit SHA and test results.
+
+No redesign, no new documentation, no unrelated refactoring.

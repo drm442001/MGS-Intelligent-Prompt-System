@@ -1,0 +1,72 @@
+# GITHUB PUSH TASK — MGS INTELLIGENT PROMPT SYSTEM v1.0
+
+The implementation task is already completed locally.
+
+Now publish the completed implementation to the existing GitHub repository.
+
+Repository:
+https://github.com/drm442001/MGS-Intelligent-Prompt-System
+
+## 1. BEFORE PUSHING
+
+- Inspect the current Git working tree.
+- Identify all modified, newly created and deleted files.
+- Verify that all three implementation deliverables exist:
+  1. Template v5.2.md
+  2. Prompt Library Engine v2.5.6.html
+  3. Updated Blogger XML Theme
+- Verify that the untouched original backups exist in `backups/originals/`.
+- Preserve all existing repository files and history.
+- Do not overwrite or delete unrelated files.
+- Do not discard any completed implementation changes.
+
+## 2. VALIDATION
+
+Before committing:
+
+- Confirm all three updated files are present.
+- Confirm Blogger XML parses successfully.
+- Confirm Engine JavaScript syntax validation passes.
+- Confirm Template v5.2 contains all 14 sections.
+- Confirm the Engine embedded template matches standalone Template v5.2.
+- Confirm original backup files remain unchanged.
+
+Do not claim unexecuted tests as PASS.
+
+## 3. GIT COMMIT AND PUSH
+
+- Check the current branch.
+- Fetch and inspect the latest remote changes.
+- Avoid overwriting other contributors' commits.
+- Stage only the relevant implementation files and original backups.
+- Do not stage unrelated files, temporary files, credentials, tokens or local configuration.
+- Create a clear commit message:
+
+`Implement MGS Intelligent Prompt System v1.0 - Template v5.2 and Engine v2.5.6`
+
+- Push the commit to the existing repository and current intended working branch.
+- If there is a merge conflict or remote update conflict, stop and report it. Do not force push.
+- Never use `git push --force` or rewrite remote history.
+
+## 4. FINAL REPORT
+
+After pushing, provide:
+
+1. Repository URL.
+2. Branch name.
+3. Commit hash.
+4. Commit message.
+5. Exact paths of the three updated files.
+6. Exact paths of original backups.
+7. Confirmation that the remote push succeeded.
+8. Any files intentionally excluded and the reason.
+
+Provide direct GitHub links to each of the three updated files using the actual pushed branch and commit.
+
+IMPORTANT:
+Do not start a new implementation.
+Do not redesign the system.
+Do not fix unrelated issues.
+Do not create additional audit or planning documents.
+
+This task is strictly for safely committing and pushing the already completed implementation to GitHub.

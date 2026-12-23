@@ -1,0 +1,412 @@
+# MGS — LEGACY UNIVERSAL CARD COMPATIBILITY + SECTION 14 METADATA MIGRATION
+
+**Repository:** `drm442001/MGS-Intelligent-Prompt-System`  
+**Branch:** `arena/4284fac7-mgs-intelligent-prompt-system`  
+**Base Commit:** `fe546a9e5540e11a9f55213b1c12986204277264`
+
+## 1. OBJECTIVE
+
+Fix all legacy Blogger Universal Card compatibility failures discovered during Live Blogger Testing.
+
+The current published legacy posts fail in:
+- Universal Card → Copy Prompt
+- Customize Prompt → Fill All Defaults
+- Variable selection
+- Custom variable input
+- Live Preview
+- Variable replacement and shared resolver execution
+
+The observed error includes:
+
+`missing Section 14 mapping`
+
+The locked architecture requires strict Section 14 validation. Do NOT weaken or bypass this validation.
+
+Instead, implement a safe Legacy Section 14 Metadata Migration system.
+
+## 2. LOCKED ARCHITECTURE — DO NOT CHANGE
+
+- Template v5.2
+- Engine v2.5.6
+- Shared Data Contract v1.0
+- Existing Blogger Theme architecture
+- Existing Universal Card design and UI
+- Existing 14-section structure
+- Existing strict Section 14 validation
+- Existing shared resolver
+- Existing clipboard success validation
+- Existing private/public prompt separation
+
+Do not redesign, replace, or rewrite the architecture.
+
+## 3. LEGACY SECTION 14 MIGRATION
+
+Identify all legacy prompt formats supported by the existing Theme and Engine, including:
+
+- Legacy 9-section posts
+- Legacy 13-section posts
+- Older Universal Card posts containing Step 4 variables
+- Posts with variables but without Section 14 metadata
+- Posts with partially defined or malformed variable metadata
+
+For every legacy prompt:
+
+A. Parse its original Step 4 variable declarations.
+
+B. Extract:
+- Exact variable name
+- Variable type
+- Available options
+- Existing default information, if explicitly defined
+- Variable occurrences in Before Image Prompt
+- Variable occurrences in Main Prompt
+- Variable occurrences in Thumbnail Prompt
+- Applicable sections
+
+C. Create a Section 14 migration mapping for every declared variable.
+
+Each mapping must contain:
+- Variable name
+- Prompt-Specific / Reusable / Conditional type
+- applies
+- when, if Conditional
+- before
+- after
+- copy
+
+D. Preserve the existing variable names, option values, descriptions, and original prompt content.
+
+E. Never invent variable defaults.
+
+F. Never automatically choose the first Step 4 option as a default.
+
+G. If reliable Before, After, or Copy values cannot be determined:
+- Mark that variable as requiring migration.
+- Show its exact name and missing fields.
+- Block migration completion for that prompt.
+- Provide an actionable error.
+- Do not silently insert fake values or placeholders.
+
+H. Generate the Section 14 metadata in the existing canonical Data Contract format.
+
+I. Validate every generated mapping using the same strict Section 14 parser and validation rules used by v5.2.
+
+## 4. MIGRATION STORAGE AND SAFETY
+
+Determine the existing Blogger Theme data-storage architecture before implementing migration.
+
+Requirements:
+
+- Do not silently rewrite published Blogger post bodies.
+- Do not modify original prompt text.
+- Do not overwrite original Step 4 declarations.
+- Do not remove existing images, labels, metadata, or Universal Card markup.
+- Do not mutate original backups.
+- Do not store migration data in an unreliable temporary DOM-only location.
+- Use the existing supported persistence mechanism.
+- Store migration metadata separately from the original prompt content wherever the current architecture supports it.
+- Make migration idempotent: running migration twice must not create duplicate metadata or change already validated mappings.
+- Keep a clear distinction between original legacy content and migrated Section 14 metadata.
+
+If persistent storage or Blogger post updates require external authorization, do not pretend the migration has been saved. Report exactly what requires user action.
+
+## 5. UNIVERSAL CARD — COPY PROMPT
+
+Fix the existing legacy Copy Prompt failure.
+
+Requirements:
+
+- Resolve variables through the shared resolver.
+- Use the migrated Section 14 mapping.
+- Respect the COPY_DEFAULT value.
+- Resolve all applicable prompt variables.
+- Resolve Negative Prompt variables where applicable.
+- Never leave unresolved placeholders.
+- Never show a false successful-copy message.
+- Increment copy counters only after successful clipboard completion.
+- Preserve the existing clipboard fallback behavior.
+- Preserve strict validation.
+
+Test both legacy and v5.2 posts.
+
+## 6. CUSTOMIZE PROMPT — FILL ALL DEFAULTS
+
+Fix Fill All Defaults for migrated legacy posts.
+
+Requirements:
+
+- Read the validated Section 14 metadata.
+- Populate each variable using its AFTER_DEFAULT.
+- Never use the first Step 4 option as a fallback.
+- Never use undefined, null, empty, or invalid defaults.
+- Respect Conditional variable dependencies.
+- Validate all mappings before applying any values.
+- Apply changes atomically: either all valid values are loaded or none are applied.
+- Display precise errors for missing or invalid metadata.
+- Preserve Reset to Original Defaults behavior.
+
+## 7. VARIABLE SELECTION FIX
+
+Fix variable selection for both migrated legacy posts and new posts.
+
+When a user selects an option:
+
+- Update the correct variable.
+- Update the working value.
+- Update the shared resolver state.
+- Refresh Live Preview immediately.
+- Preserve other selected variables.
+- Do not reset unrelated values.
+- Keep selections isolated between different cards.
+- Do not allow stale active-card references.
+
+## 8. CUSTOM VARIABLE INPUT FIX
+
+The current Custom Type behavior is defective.
+
+Fix it completely.
+
+Requirements:
+
+- Selecting Custom Type must reveal the custom input.
+- Typing must update the actual variable value.
+- Live Preview must display the typed value, not `[VARIABLE NAME]`.
+- The input must remain synchronized with the shared working state.
+- Re-rendering must not erase the typed value.
+- Custom values must override defaults only in the customized state.
+- Switching between predefined and custom values must work correctly.
+- Empty custom input must follow the existing validation rules.
+- Do not create duplicate event listeners.
+
+## 9. LIVE PREVIEW FIX
+
+Investigate and repair the complete preview pipeline.
+
+Requirements:
+
+- Preview must use the current card's data.
+- Preview must use the correct Section 14 mapping.
+- Preview must reflect selected values immediately.
+- Preview must reflect custom typed values immediately.
+- Preview must reflect conditional variable behavior.
+- Preview must update after Reset.
+- Preview must never display unresolved placeholders when the selected configuration is valid.
+- Preserve the existing preview layout and styling.
+- Do not introduce unnecessary internal scrolling or UI redesign.
+
+## 10. INITIALIZATION AND RUNTIME ERROR AUDIT
+
+Audit these functions and their actual call relationships:
+
+- `openCustomizePromptPopup()`
+- `cpInitializeDefaultState()`
+- `cpResolveTargetCard()`
+- `cpResolvePrompt()`
+- `cpOnSelect()`
+- `cpOnCustom()`
+- `cpUpdatePreview()`
+- `cpResetCustomizePrompt()`
+- `cpBuildPopup()`
+- All Universal Card copy handlers
+- All shared resolver entry points
+
+Verify:
+
+- Active card is assigned before initialization.
+- `working_values` always has a valid initialized object.
+- `original_defaults` is correctly populated.
+- `manual_overrides` is correctly initialized.
+- Async Step 4 loading cannot race with initialization.
+- No stale card references.
+- No cross-prompt data leakage.
+- No undefined variable access.
+- No uncaught JavaScript errors.
+- No duplicate event handling.
+- No competing copy handlers.
+
+Do not merely suppress errors. Fix their root causes.
+
+## 11. STRICT NEW-POST COMPATIBILITY
+
+New v5.2 posts must continue to follow the existing strict Section 14 rules.
+
+Verify:
+
+- Missing Section 14 mapping = BLOCK.
+- Invalid mapping = BLOCK.
+- Duplicate mapping = BLOCK.
+- Missing required defaults = BLOCK.
+- Invalid applies = BLOCK.
+- Invalid Conditional dependencies = BLOCK.
+- Unresolved placeholders = BLOCK.
+- Manual overrides work only through the existing customized workflow.
+- Reset restores original Section 14 defaults.
+- Public card does not expose private Section 14 or Before Image Prompt content.
+
+Legacy migration must produce valid Section 14 metadata before the same strict resolver is allowed to process the prompt.
+
+Do not add a legacy bypass to the resolver.
+
+## 12. ENGINE v2.5.6 COMPATIBILITY
+
+Audit the Engine's legacy import and rendering pipeline.
+
+Test:
+- Legacy 9-section import
+- Legacy 13-section import
+- v5.0 import
+- v5.2 import
+- Mixed-format import
+- Step 4 variable extraction
+- Section 14 metadata validation
+- Fill All Defaults
+- Variable selection
+- Custom input
+- Live Preview
+- Main Prompt Copy
+- Negative Prompt Copy
+- Reset
+
+Ensure that imported legacy prompts requiring migration are clearly identified.
+
+Do not claim that successful Markdown import means full runtime compatibility.
+
+Preserve existing import, export, parser, and editor functionality.
+
+## 13. REQUIRED REGRESSION TESTS
+
+Create executable tests using the existing test infrastructure.
+
+At minimum, test:
+
+### Legacy Migration
+1. Legacy post with three Step 4 variables and no Section 14.
+2. Legacy post with multiple options per variable.
+3. Legacy post with a missing default.
+4. Legacy post with invalid or duplicate variable names.
+5. Legacy post with Conditional dependencies.
+6. Already migrated post.
+7. Run migration twice and verify idempotency.
+
+### Universal Card
+8. Legacy Copy Prompt.
+9. Legacy Negative Prompt.
+10. Legacy prompt with repeated variable occurrences.
+11. Legacy prompt with multiple variables.
+12. Legacy prompt with unresolved placeholder.
+13. v5.2 Copy Prompt regression.
+
+### Customize
+14. Fill All Defaults.
+15. Select predefined variable option.
+16. Custom Type input.
+17. Custom Type Live Preview.
+18. Switch Custom → predefined option.
+19. Reset to Original Defaults.
+20. Conditional variable update.
+21. Prompt A → Prompt B → Prompt A.
+22. No cross-card state leakage.
+
+### Runtime
+23. No undefined `working_values`.
+24. No stale card references.
+25. No duplicate event listeners.
+26. No uncaught console errors.
+27. Clipboard failure does not show success.
+28. Successful clipboard operation updates counters exactly once.
+
+## 14. REAL LEGACY POST FIXTURE
+
+Use the actual published legacy post that produced these errors:
+
+`https://motiongraphicsstudio.blogspot.com/2026/08/portrait-background-blur-bokeh-cleanup_0513094467.html`
+
+Inspect its actual Step 4 variable definitions and prompt sections.
+
+Use its real variable names and real available options as the primary migration fixture.
+
+Do not fabricate a simplified substitute fixture.
+
+Also test at least two additional legacy post formats from the repository's existing test fixtures or verified published posts.
+
+## 15. LIVE BLOGGER MIGRATION LIMITATIONS
+
+Inspect whether the current connected GitHub/Blogger workflow has permission to update published Blogger posts.
+
+If direct Blogger API publishing is not implemented or authorized:
+
+- Do not claim published posts were migrated.
+- Generate the exact Section 14 metadata required for each affected post.
+- Provide a safe migration/export mechanism compatible with the existing architecture.
+- Preserve all original post content.
+- Clearly distinguish tested local migration from actual published-post migration.
+
+Do not invent a Blogger publishing capability.
+
+## 16. PROTECT EXISTING WORK
+
+Before editing:
+
+- Inspect the entire current branch and latest commit.
+- Create a safe backup of all files being modified.
+- Review existing tests and current architecture.
+- Identify the root causes before changing code.
+
+Modify only files necessary for the requested fixes.
+
+Do not:
+- Redesign the UI.
+- Change the locked architecture.
+- Remove existing features.
+- Rewrite unrelated CSS.
+- Modify unrelated SEO or taxonomy logic.
+- Change existing post content unnecessarily.
+- Create additional planning/documentation phases.
+- Replace the current engine with a new implementation.
+
+## 17. FINAL ACCEPTANCE CRITERIA
+
+The task is complete only when:
+
+1. Legacy posts have valid Section 14 metadata.
+2. Legacy Copy Prompt works.
+3. Fill All Defaults works.
+4. Variable selection works.
+5. Custom Type works.
+6. Live Preview displays actual values.
+7. Reset works.
+8. No unresolved placeholders remain in valid prompts.
+9. New v5.2 strict validation remains unchanged.
+10. Existing v5.2 regression tests pass.
+11. Engine import/export tests pass.
+12. Blogger XML parses successfully.
+13. Changed JavaScript passes syntax checks.
+14. No runtime console errors occur in the tested workflows.
+15. Original backups remain unchanged.
+16. Migration is idempotent.
+17. All changes are committed and pushed to the SAME branch.
+
+## 18. FINAL REPORT
+
+Return a concise report containing:
+
+- Root causes discovered.
+- Files changed.
+- Exact migration strategy.
+- Number of legacy fixtures tested.
+- Number of prompts successfully migrated.
+- Number of prompts blocked due to missing defaults.
+- Universal Card test results.
+- Customize Prompt test results.
+- Custom Type and Live Preview test results.
+- Engine regression results.
+- v5.2 strict validation results.
+- Blogger XML and JavaScript syntax results.
+- Any remaining limitations.
+- Backup confirmation.
+- Commit SHA.
+- Remote branch SHA.
+
+Do not report PASS for tests that were not actually executed.
+
+**FINAL RULE: Fix the real compatibility defects. Do not weaken Section 14 validation. Do not silently invent defaults. Do not redesign the existing system.**

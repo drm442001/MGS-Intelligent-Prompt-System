@@ -1,0 +1,43 @@
+# MGS Intelligent Prompt System v1.0 — Final Targeted Fix
+
+**Repository:** `drm442001/MGS-Intelligent-Prompt-System`  
+**Branch:** `arena/4284fac7-mgs-intelligent-prompt-system`  
+**Base Commit:** `4a8e8fa8b78b445737cfe91e3fe164318bd18bb5`
+
+### फक्त खालील 3 मुद्दे तपासा आणि Fix करा.
+
+**1. Quick Fill All Defaults**
+- `quickFillAllVars()` मधील `v.options[0]` निवडण्याची जुनी पद्धत काढा.
+- Section 14 मधील Recommended Defaults वापरा.
+- Required Default उपलब्ध नसेल तर Copy/Fill Block करा.
+- Step 4 मधील पहिला पर्याय आपोआप निवडू नका.
+
+**2. Customize Preview**
+- Original Defaults, Working Values आणि Manual Overrides योग्य प्रकारे वापरले जातात का ते तपासा.
+- Preview आणि Customized Copy मध्ये एकसारखे resolved values असले पाहिजेत.
+- Reset केल्यावर मूळ defaults पुनर्स्थापित झाले पाहिजेत.
+
+**3. Hero Copy**
+- `heroCopy()` हा जुना Copy मार्ग तपासा.
+- Prompt Copy असल्यास तो Shared Resolver मधूनच गेला पाहिजे.
+- Resolver किंवा Clipboard validation टाळणारा कोणताही जुना मार्ग राहू देऊ नका.
+- अनावश्यक असल्यास जुना handler सुरक्षितपणे deactivate करा.
+- URL/Share Copy सारखी असंबंधित कार्यक्षमता बदलू नका.
+
+### Final Validation
+- तिन्ही मुद्द्यांसाठी प्रत्यक्ष regression tests चालवा.
+- Clipboard failure झाल्यास Success दाखवू नका.
+- Copy counters फक्त यशस्वी Copy नंतरच वाढले पाहिजेत.
+- विद्यमान 21 + 23 regression checks पुन्हा चालवा.
+- Blogger XML आणि JavaScript syntax तपासा.
+- आधीचे features, UI आणि locked architecture बदलू नका.
+
+### काम पूर्ण झाल्यावर
+1. त्याच Branch वर Commit आणि Push करा.
+2. नवीन Commit SHA द्या.
+3. कोणत्या फाइलमध्ये काय Fix केले ते थोडक्यात सांगा.
+4. PASS/FAIL Test Results द्या.
+5. कोणताही नवीन planning document तयार करू नका.
+6. अनावश्यक Refactoring किंवा Redesign करू नका.
+
+**महत्त्वाचे:** फक्त हे 3 Fix Tasks पूर्ण करा. नवीन Architecture किंवा नवीन Version सुरू करू नका.

@@ -1,0 +1,177 @@
+# MGS v1.0 — TARGETED CODE REVIEW FIXES
+
+Repository: drm442001/MGS-Intelligent-Prompt-System
+
+Current branch:
+arena/4284fac7-mgs-intelligent-prompt-system
+
+Base commit:
+8a9dfef2b9b69cf1b1241794589f5de9b5e0a65f
+
+## OBJECTIVE
+
+Fix the verified issues in the existing implementation only.
+
+Do not restart implementation.
+Do not redesign UI.
+Do not modify unrelated functionality.
+Do not create audit or planning documents.
+
+## FIX 1 — REMOVE ALL COPY ANYWAY BYPASSES
+
+Inspect every Blogger Theme copy function, especially:
+
+- cpCopyCustomizedPrompt()
+- cpFallbackCopy()
+- All Customize Prompt copy buttons
+- Any remaining legacy copy handler.
+
+Remove the confirmation-based "Copy anyway?" behavior.
+
+Required behavior:
+- Missing required defaults = BLOCK.
+- Invalid mappings = BLOCK.
+- Unresolved placeholders = BLOCK.
+- No bypass confirmation.
+- No copy counter increment on blocked operations.
+- No success feedback on blocked operations.
+
+Ensure all active public and Customize Prompt copy actions use the shared resolver.
+
+Do not merely remove the confirmation text while leaving the unsafe copy path active.
+
+## FIX 2 — CONDITIONAL VARIABLE CONSISTENCY
+
+The Engine already contains Conditional variable logic.
+
+Inspect and complete it, then implement equivalent behavior in Blogger.
+
+Requirements:
+- Evaluate Section 14 `when:` conditions.
+- Support `=`, `!=`, `is set`, `is not set`.
+- Resolve dependency values using the correct context.
+- When condition is false, remove that variable token only in the applicable output context.
+- When condition cannot be evaluated, block copying.
+- Detect missing or invalid dependency variables.
+- Prevent inconsistent results between Engine and Blogger.
+
+Test both true and false condition outcomes.
+
+## FIX 3 — CLIPBOARD SUCCESS VALIDATION
+
+Inspect all copy paths in Blogger Theme, including:
+
+- Public card copy
+- Negative Prompt copy
+- Copy All
+- Customize Prompt
+- Hero copy buttons
+- Clipboard fallback functions
+
+Requirements:
+- Await navigator.clipboard.writeText() success.
+- If fallback is required, check the actual boolean result of document.execCommand('copy').
+- Show success feedback only after confirmed success.
+- Increment counters only after confirmed success.
+- On failure, show an error and do not increment counters.
+- Do not call success feedback from a failed clipboard promise.
+
+Do not alter unrelated share or save behavior.
+
+## FIX 4 — SECTION 14 VALIDATION
+
+In Engine v2.5.6:
+
+- Detect duplicate variable names in Section 14.
+- Detect empty variable names.
+- Detect invalid types.
+- Validate applies values.
+- Validate Conditional when expressions.
+- Validate missing defaults.
+- Validate invalid defaults against Step 4 options.
+- Detect missing Section 14 mappings for declared Step 4 variables.
+- Detect unresolved placeholders in every relevant prompt section.
+- Preserve support for escaped pipe characters if the grammar allows them.
+
+Duplicate or invalid mappings must produce clear validation errors and block export/copy where required.
+
+Do not silently accept duplicate mappings.
+
+## FIX 5 — RESOLVER SCOPE AND SECTION VALIDATION
+
+Review whether a Copy Prompt operation is being blocked by unrelated variables in Before or Thumbnail sections.
+
+Each copy action must validate the sections it actually outputs, while still checking shared dependencies required by conditional variables.
+
+Required:
+- Copy Prompt validates Main Prompt and any required Negative Prompt included in that action.
+- Copy Negative validates Negative Prompt.
+- Copy Before validates Before Prompt.
+- Copy Thumbnail validates Thumbnail Prompt.
+- Copy All validates all included sections.
+- Customize Prompt validates its actual selected output.
+
+Do not allow an unresolved token in an output section.
+Do not incorrectly block an unrelated copy operation because of a variable used only in a section that is not being copied.
+
+## FIX 6 — REGRESSION TESTS
+
+Run actual tests for:
+
+1. Missing default blocks copying.
+2. Invalid default blocks copying.
+3. Duplicate Section 14 variable blocks validation.
+4. Conditional true condition resolves correctly.
+5. Conditional false condition removes the applicable token.
+6. Missing conditional dependency blocks copying.
+7. Unresolved placeholder blocks copying.
+8. Copy Prompt uses COPY_DEFAULT.
+9. Copy Before uses BEFORE_DEFAULT.
+10. Customize Prompt uses AFTER_DEFAULT and explicit manual overrides.
+11. Reset restores original defaults.
+12. Copy Negative resolves variables.
+13. Copy All resolves all included sections.
+14. Clipboard API failure does not show success.
+15. execCommand false does not show success.
+16. Copy counter does not increment on failure.
+17. No Copy anyway bypass remains active.
+18. Legacy 9-section imports still work.
+19. Legacy 13-section imports still work.
+20. Blogger XML parses successfully.
+21. Engine JavaScript syntax passes.
+22. Existing UI and buttons remain functional.
+
+Use a realistic sample containing:
+- At least three variables.
+- One Negative Prompt variable.
+- One Conditional variable.
+- One variable used in more than one section.
+
+## FINAL DELIVERY
+
+Modify only the required existing files:
+
+- Prompt Library Engine v2.5.6.html
+- Blogger XML Theme v1.0.xml
+- Template v5.2.md only if a verified grammar correction is necessary.
+
+Keep untouched originals and existing backups.
+
+Run the tests and report actual PASS/FAIL evidence.
+
+Commit and push the fixes to the same branch:
+
+arena/4284fac7-mgs-intelligent-prompt-system
+
+Do not force push.
+
+Provide:
+- New commit SHA.
+- Updated file links.
+- Actual test results.
+- Remaining known limitations.
+
+IMPORTANT:
+Do not claim complete success if any required test was not executed or failed.
+
+Fix only these issues and preserve all working functionality.
