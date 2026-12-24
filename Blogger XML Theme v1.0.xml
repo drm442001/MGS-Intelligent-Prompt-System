@@ -8632,6 +8632,8 @@ div[id^="post-body-"]{
 }
 
 .cp-bracket-filled, .cp-hl-filled { background: rgba(100, 255, 218, 0.15); color: #64ffda; padding: 2px 6px; border-radius: 4px; font-weight: 600; border: 1px solid rgba(100,255,218,0.3); }
+.mgs-active-token { background: rgba(100,255,218,0.35) !important; outline: 2px solid #64ffda; outline-offset: 1px; }
+.mgs-token-highlight { background: rgba(100,255,218,0.35); color: #64ffda; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
 .cp-bracket-unfilled, .cp-hl-unfilled { background: rgba(255, 170, 50, 0.1); color: #ffaa32; padding: 2px 6px; border-radius: 4px; font-weight: 500; border: 1px dashed rgba(255, 170, 50, 0.4); }
 
 /* Footer */
@@ -18608,8 +18610,18 @@ function cpHighlightActiveBracket(previewEl, activeVarName, typedValue) {
   previewEl.innerHTML = html;
 }
 
-function cpRenderResolvedText(text,values) {
-  return cpEscapeHtml(String(text||''));
+function cpRenderResolvedText(rawText,values,activeVarName) {
+  return String(rawText||'').replace(/\[([^\]\[]+)\]/g,function(_,token){
+    var vkeys=Object.keys(values||{}),key=null;
+    for(var i=0;i<vkeys.length;i++){if(vkeys[i].toLowerCase()===token.toLowerCase()){key=vkeys[i];break;}}
+    var val=key?(values[key]||''):'';
+    if(val){
+      var isActive=!!(activeVarName&&token.toLowerCase()===String(activeVarName).toLowerCase());
+      var cls='cp-bracket-filled cp-hl-filled'+(isActive?' mgs-active-token':'');
+      return '<span class="'+cls+'">'+(typeof cpEscapeHtml==='function'?cpEscapeHtml(val):val)+'</span>';
+    }
+    return typeof cpEscapeHtml==='function'?cpEscapeHtml('['+token+']'):'['+token+']';
+  });
 }
 // ===== LIVE PREVIEW =====
 function cpUpdatePreview() {
@@ -18619,16 +18631,16 @@ function cpUpdatePreview() {
   if(!state.ok){mainNode.textContent=cpCurrentData.rawMainPrompt||cpCurrentData.mainPrompt||'';negNode.textContent=cpCurrentData.rawNegPrompt||cpCurrentData.negativePrompt||'';return;}
   var resolved=window.mgsResolvePrompt&&window.mgsResolvePrompt(state.card,'after',Object.assign({},state.values,{__sections:['prompt','negative']}));
   if(!resolved||!resolved.ok){mainNode.textContent=cpCurrentData.rawMainPrompt||cpCurrentData.mainPrompt||'';negNode.textContent=cpCurrentData.rawNegPrompt||cpCurrentData.negativePrompt||'';return;}
-  if(cpActiveCustomVarName){
-    var activeValue=cpCurrentData.working_values&&cpCurrentData.working_values[cpActiveCustomVarName]||'';
-    mainNode.textContent=cpCurrentData.rawMainPrompt||cpCurrentData.mainPrompt||'';
-    negNode.textContent=cpCurrentData.rawNegPrompt||cpCurrentData.negativePrompt||'(No negative prompt)';
-    cpHighlightActiveBracket(mainNode,cpActiveCustomVarName,activeValue);
-    cpHighlightActiveBracket(negNode,cpActiveCustomVarName,activeValue);
-    return;
-  }
-  mainNode.innerHTML=cpRenderResolvedText(resolved.fields.prompt||'',state.values);
-  negNode.innerHTML=cpRenderResolvedText(resolved.fields.negative||'(No negative prompt)',state.values);
+  mainNode.innerHTML=cpRenderResolvedText(
+    cpCurrentData.rawMainPrompt||cpCurrentData.mainPrompt||resolved.fields.prompt||'',
+    state.values,
+    cpActiveCustomVarName||null
+  );
+  negNode.innerHTML=cpRenderResolvedText(
+    cpCurrentData.rawNegPrompt||cpCurrentData.negativePrompt||resolved.fields.negative||'(No negative prompt)',
+    state.values,
+    cpActiveCustomVarName||null
+  );
 }
 
 // ===== COUNTER (Fixed Colors) =====
