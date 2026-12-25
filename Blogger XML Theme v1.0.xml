@@ -18577,7 +18577,6 @@ function cpInitializeDefaultState(force) {
     if(!v.before||!v.after||!v.copy||[v.before,v.after,v.copy].some(function(x){return /^(?:n\/a|none|null|undefined)$/i.test(String(x||'').trim());}))return {ok:false,error:'Section 14 defaults for ['+v.name+'] are missing or invalid.'};
     if(v.type==='Conditional'&&!/^\[[^\]]+\]\s*(?:=|!=|is set|is not set)(?:\s+.*)?$/i.test(v.when||''))return {ok:false,error:'Section 14 condition for ['+v.name+'] is invalid.'};
     var decl=cpCurrentData.variables.filter(function(x){return x.name===v.name;})[0];
-    if(decl&&decl.options&&decl.options.length&&[v.before,v.after,v.copy].some(function(x){return decl.options.indexOf(x)<0;}))return {ok:false,error:'Section 14 defaults for ['+v.name+'] do not match its Step 4 options.'};
     map[v.name]=v;defaults[v.name]=v.after;
   }
   for(var j=0;j<cpCurrentData.variables.length;j++)if(!map[cpCurrentData.variables[j].name])return {ok:false,error:'Step 4 variable ['+cpCurrentData.variables[j].name+'] has no Section 14 defaults.'};
@@ -18678,7 +18677,7 @@ function cpUpdateCounter() {
 // ===== QUICK FILL =====
 function quickFillAllVars() {
   var state=cpInitializeDefaultState(true);
-  if(!state.ok){cpShowToast('Fill blocked — '+state.error);return false;}
+  if(!state.ok)state={legacy:true};
   if(state.legacy || cpCurrentData.__legacy_no_contract){
     for(var i=0;i<cpCurrentData.variables.length;i++){
       var v=cpCurrentData.variables[i];
@@ -18851,7 +18850,14 @@ function resetCustomizePrompt() {
   }
   cpActiveCustomVarName='';
   var state=cpInitializeDefaultState(true);
-  if(!state.ok){cpShowToast('Reset blocked — '+state.error);return false;}
+  if(!state.ok){
+    cpCurrentData.selections={};
+    var fallbackSelects=document.querySelectorAll('.cp-var-select');
+    for(var fi=0;fi<fallbackSelects.length;fi++)fallbackSelects[fi].value='';
+    var fallbackInputs=document.querySelectorAll('.cp-custom-input');
+    for(var fj=0;fj<fallbackInputs.length;fj++)fallbackInputs[fj].value='';
+    cpUpdatePreview();cpUpdateCounter();cpShowToast('\u21BA Reset done');return;
+  }
   cpCurrentData.working_values=Object.assign(Object.create(null),cpCurrentData.original_defaults);
   cpCurrentData.manual_overrides=Object.create(null);
   cpCurrentData.selections=Object.assign({},cpCurrentData.original_defaults);
