@@ -3783,6 +3783,7 @@ var PLX = (function () {
     var v = payload(p, name);
     if (v === undefined || v === null) { toast('No data for that action', true); return; }
     if (String(v).indexOf('— missing —') !== -1 || String(v).indexOf('not present in this library') !== -1) { toast('Nothing to copy — section unavailable', true); return; }
+    if(name==='copyFullBody'){var _s14raw=p.raw.defaults||p.fields.defaults||'';if(_s14raw.trim()){var _chtml=sharedContractMarkup(p);if(_chtml){var _plainV=String(v);v=_plainV+'\n'+_chtml;if(navigator.clipboard&&navigator.clipboard.write&&typeof ClipboardItem!=='undefined'){try{var _bodyHtml='<div>'+_plainV.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')+'</div>\n'+_chtml;navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([_bodyHtml],{type:'text/html'}),'text/plain':new Blob([v],{type:'text/plain'})})]).then(function(){if(btn){btn.classList.add('copied');setTimeout(function(){btn.classList.remove('copied');},2000);}});return;}catch(_e){}}}}}
     copyText(String(v), btn);
   }
   document.addEventListener('click', function (e) {
