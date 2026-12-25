@@ -3532,6 +3532,7 @@ var PLX = (function () {
       var copyBlocked = blocked || (key === 'title' && !publisherTitleValue(p));
       out.push('<div class="section-header-buttons">');
       if (!row.isBody) out.push('<button type="button" class="mgs-lib-cbtn btn-copy-prompt" data-action="copy" data-prompt="' + row.copyKey + '"' + (copyBlocked ? ' data-blocked="1"' : '') + '>' + escT(row.btnLabel) + '</button>');
+      if (row.isBody) out.push('<button type="button" class="mgs-lib-cbtn btn-copy-prompt mgs-lib-main" data-action="copy" data-prompt="copyFullBody"' + (blocked ? ' data-blocked="1"' : '') + '>Copy Full Body</button>');
       if (edited) out.push('<button type="button" class="mgs-lib-cbtn mgs-lib-ghost" data-action="revert" data-field="' + key + '">' + (key === 'permalink' ? 'Restore auto-generated slug' : 'Revert to library value') + '</button>');
       out.push('</div></div>');
       out.push('<textarea rows="' + row.rows + '" data-action="ovr" data-field="' + key + '" aria-label="' + escA(row.label) + ' for Blogger">' + escA(val) + '</textarea>');
