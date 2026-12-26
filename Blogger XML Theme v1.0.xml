@@ -18621,7 +18621,8 @@ function cpHighlightActiveBracket(previewEl, activeVarName, typedValue) {
 function cpRenderResolvedText(rawText,values,activeVarName) {
   return String(rawText||'').replace(/\[([^\]\[]+)\]/g,function(_,token){
     var vkeys=Object.keys(values||{}),key=null;
-    for(var i=0;i<vkeys.length;i++){if(vkeys[i].toLowerCase()===token.toLowerCase()){key=vkeys[i];break;}}
+    var normToken=token.trim().toLowerCase();
+    for(var i=0;i<vkeys.length;i++){if(vkeys[i].trim().toLowerCase()===normToken){key=vkeys[i];break;}}
     var val=key?(values[key]||''):'';
     if(val){
       var isActive=!!(activeVarName&&token.toLowerCase()===String(activeVarName).toLowerCase());
@@ -18653,17 +18654,10 @@ function cpUpdatePreview() {
   var resolved=window.mgsResolvePrompt&&window.mgsResolvePrompt(state.card,'after',Object.assign({},state.values,{__sections:['prompt','negative']}));
   if(!resolved||!resolved.ok){
     var _rawMain=cpCurrentData.rawMainPrompt||cpCurrentData.mainPrompt||'';
-    var _rawNeg=cpCurrentData.rawNegPrompt||cpCurrentData.negativePrompt||'';
-    if(state&&state.values){
-      var _vals=state.values;
-      Object.keys(_vals).forEach(function(k){
-        var _re=new RegExp('\['+k.replace(/[.*+?^${}()|[\]\\]/g,'\$&')+'\]','g');
-        _rawMain=_rawMain.replace(_re,_vals[k]||('['+k+']'));
-        _rawNeg=_rawNeg.replace(_re,_vals[k]||('['+k+']'));
-      });
-    }
-    mainNode.innerHTML=cpEscapeHtml(_rawMain);
-    negNode.innerHTML=cpEscapeHtml(_rawNeg);
+    var _rawNeg=cpCurrentData.rawNegPrompt||cpCurrentData.negativePrompt||'(No negative prompt)';
+    var _fallbackValues=state&&state.values?state.values:(cpCurrentData.working_values||{});
+    mainNode.innerHTML=cpRenderResolvedText(_rawMain,_fallbackValues,cpActiveCustomVarName||null);
+    negNode.innerHTML=cpRenderResolvedText(_rawNeg,_fallbackValues,cpActiveCustomVarName||null);
     return;
   }
   mainNode.innerHTML=cpRenderResolvedText(
