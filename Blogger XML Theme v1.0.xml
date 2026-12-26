@@ -12776,12 +12776,12 @@ function copyText(id, btn) {
   }
 
   var origHTML = btn.innerHTML;
-  var origBg = btn.style.backgroundColor;
+  var origBg = btn.style.background;
   btn.textContent = 'Copied!';
-  btn.style.backgroundColor = '#22c55e';
+  btn.style.background = '#22c55e';
   setTimeout(function(){
     btn.innerHTML = origHTML;
-    btn.style.backgroundColor = origBg;
+    btn.style.background = origBg;
   }, 1800);
 
 }
@@ -12866,12 +12866,12 @@ return{prompt:promptText,negative:negativeText,hasNegative:hasNegative};
 }
 
 function doCopyFeedback(btn){
-var origHTML=btn.innerHTML,origBackground=btn.style.backgroundColor;
+var origHTML=btn.innerHTML,origBackground=btn.style.background;
 btn.textContent='Copied!';
-btn.style.backgroundColor='#22c55e';
+btn.style.background='linear-gradient(135deg,#4ade80,#22c55e)';
 setTimeout(function(){
 btn.innerHTML=origHTML;
-btn.style.backgroundColor=origBackground;
+btn.style.background=origBackground;
 },1800);
 }
 
