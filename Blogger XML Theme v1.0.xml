@@ -8508,7 +8508,7 @@ div[id^="post-body-"]{
 
 .cp-variables-scroll { flex: 1; overflow-y: auto; padding: 20px 24px; }
 
-.cp-var-group { display:block; width:100%; margin-bottom:.75rem; }
+.cp-popup .cp-var-group,.customize-popup .cp-var-group,.cp-var-group{display:block!important;width:100%!important;margin-bottom:.75rem;}
 .cp-var-label { font-size: 12px; font-weight: 600; color: #bb86fc; margin-bottom: 8px; font-family: 'JetBrains Mono', monospace; display: inline-block; background: rgba(187,134,252,0.1); padding: 4px 8px; border-radius: 4px; }
 .cp-var-select { width: 100%; padding: 10px 12px; background: #0f1219; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: #fff; font-size: 14px; cursor: pointer; transition: all 0.2s; outline: none; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
 .cp-var-select:focus { border-color: #64ffda; box-shadow: 0 0 0 2px rgba(100, 255, 218, 0.15); }
@@ -18509,7 +18509,7 @@ function cpOnSelect(sel) {
   var name = sel.getAttribute('data-var');
   if (sel.value) {
     cpCurrentData.selections[name] = sel.value;
-    cpInitializeDefaultState(); cpCurrentData.manual_overrides[name]=sel.value; cpCurrentData.working_values[name]=sel.value;
+    cpCurrentData.manual_overrides[name]=sel.value; cpCurrentData.working_values[name]=sel.value;
     var custom = sel.parentElement.querySelector('.cp-custom-input');
     if (custom) custom.value = '';
   } else {
@@ -18640,8 +18640,18 @@ function cpUpdatePreview() {
   if(!state.ok){mainNode.textContent=cpCurrentData.rawMainPrompt||cpCurrentData.mainPrompt||'';negNode.textContent=cpCurrentData.rawNegPrompt||cpCurrentData.negativePrompt||'';return;}
   var resolved=window.mgsResolvePrompt&&window.mgsResolvePrompt(state.card,'after',Object.assign({},state.values,{__sections:['prompt','negative']}));
   if(!resolved||!resolved.ok){
-    mainNode.innerHTML=cpRenderResolvedText(cpCurrentData.rawMainPrompt||cpCurrentData.mainPrompt||'',state.values,cpActiveCustomVarName||null);
-    negNode.innerHTML=cpRenderResolvedText(cpCurrentData.rawNegPrompt||cpCurrentData.negativePrompt||'(No negative prompt)',state.values,cpActiveCustomVarName||null);
+    var _rawMain=cpCurrentData.rawMainPrompt||cpCurrentData.mainPrompt||'';
+    var _rawNeg=cpCurrentData.rawNegPrompt||cpCurrentData.negativePrompt||'';
+    if(state&&state.values){
+      var _vals=state.values;
+      Object.keys(_vals).forEach(function(k){
+        var _re=new RegExp('\['+k.replace(/[.*+?^${}()|[\]\\]/g,'\$&')+'\]','g');
+        _rawMain=_rawMain.replace(_re,_vals[k]||('['+k+']'));
+        _rawNeg=_rawNeg.replace(_re,_vals[k]||('['+k+']'));
+      });
+    }
+    mainNode.innerHTML=cpEscapeHtml(_rawMain);
+    negNode.innerHTML=cpEscapeHtml(_rawNeg);
     return;
   }
   mainNode.innerHTML=cpRenderResolvedText(
@@ -18813,11 +18823,16 @@ function cpLegacyCustomizedPrompt(type) {
       var targetCard = cpResolveTargetCard();
       cpIncrementCardCopyCount(targetCard);
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(onSuccess).catch(function() { cpFallbackCopy(text); });
-    } else {
-      cpFallbackCopy(text);
+    function _fbCopy(t){
+      var ta=document.createElement('textarea');
+      ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');}catch(e){}
+      document.body.removeChild(ta);
     }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(onSuccess).catch(function(){_fbCopy(text);onSuccess();});
+    }else{_fbCopy(text);onSuccess();}
   } catch (err) {
     console.error('[CustomizePrompt] Copy failed:', err);
     alert('Failed to copy. Please try again.');
