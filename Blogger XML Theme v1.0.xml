@@ -18501,6 +18501,18 @@ function cpBuildPopup() {
   }
   cpUpdatePreview();
   cpUpdateCounter();
+  var _cpModalCopyButtons=[
+    {selector:'.cp-btn-main',type:'main'},
+    {selector:'.cp-btn-neg',type:'negative'},
+    {selector:'.cp-btn-all',type:'all'}
+  ];
+  for(var _cpi=0;_cpi<_cpModalCopyButtons.length;_cpi++){
+    var _cpEntry=_cpModalCopyButtons[_cpi],_cpButton=document.querySelector(_cpEntry.selector);
+    if(_cpButton&&!_cpButton._cpModalCopyBound){
+      _cpButton._cpModalCopyBound=true;
+      (function(type,button){button.addEventListener('click',function(){cpLegacyCustomizedPrompt(type);});})(_cpEntry.type,_cpButton);
+    }
+  }
 }
 
 // ===== HANDLERS =====
