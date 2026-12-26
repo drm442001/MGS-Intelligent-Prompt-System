@@ -12745,7 +12745,7 @@ function copyText(id, btn) {
 
   var card=btn&&btn.closest?btn.closest('.universal-card'):null;
   var data=card&&typeof getCopyData==='function'?getCopyData(card):null;
-  var text=data&&data.prompt?'PROMPT :\n'+data.prompt+(data.hasNegative?'\n\n NEGATIVE PROMPT :\n'+data.negative:''):document.getElementById(id).innerText
+  var text=data&&data.prompt?'PROMPT :\n'+data.prompt+(data.hasNegative?'\n\nNEGATIVE PROMPT :\n'+data.negative:''):document.getElementById(id).innerText
 
   .replace(/\n\s*\n/g, '\n')
 
@@ -12776,12 +12776,12 @@ function copyText(id, btn) {
   }
 
   var origHTML = btn.innerHTML;
-  var origBackgroundColor = btn.style.backgroundColor;
-  btn.textContent = "Copied!";
-  btn.style.backgroundColor = "#22c55e";
+  var origBg = btn.style.backgroundColor;
+  btn.textContent = 'Copied!';
+  btn.style.backgroundColor = '#22c55e';
   setTimeout(function(){
     btn.innerHTML = origHTML;
-    btn.style.backgroundColor = origBackgroundColor;
+    btn.style.backgroundColor = origBg;
   }, 1800);
 
 }
@@ -12920,7 +12920,7 @@ var card=dd._card||btn.closest('.universal-card');
 var data=getCopyData(card);
 var all='';
 if(data.prompt){all+='PROMPT :\n'+data.prompt;}
-if(data.hasNegative&&data.negative){all+=(all?'\n\n ':'')+'NEGATIVE PROMPT :\n'+data.negative;}
+if(data.hasNegative&&data.negative){all+=(all?'\n\n':'')+'NEGATIVE PROMPT :\n'+data.negative;}
 if(!all){all=data.prompt||'';}
 if(all){
 if(navigator.clipboard){navigator.clipboard.writeText(all);}
@@ -18806,7 +18806,7 @@ function cpLegacyCustomizedPrompt(type) {
     var text = '';
     if (type === 'main') text = 'PROMPT :\n' + main;
     else if (type === 'negative') text = 'NEGATIVE PROMPT :\n' + cpCurrentData.negativePrompt;
-    else text = 'PROMPT :\n' + main + '\n\n NEGATIVE PROMPT :\n' + cpCurrentData.negativePrompt;
+    else text = 'PROMPT :\n' + main + '\n\nNEGATIVE PROMPT :\n' + cpCurrentData.negativePrompt;
     var unfilled = 0;
     for (var j = 0; j < cpCurrentData.variables.length; j++) {
       if (!cpCurrentData.selections[cpCurrentData.variables[j].name]) unfilled++;
@@ -19357,11 +19357,11 @@ function cpFetchVariablesFromPostUrl(url, mainPrompt, negPrompt, callback) {
   function cardFor(btn){var d=btn&&btn.closest&&btn.closest('.copy-dropdown');return d&&d._card||btn&&btn.closest&&btn.closest('.universal-card')||window.cpResolveTargetCard&&window.cpResolveTargetCard();}
   function closeMenu(btn){var d=btn&&btn.closest&&btn.closest('.copy-dropdown');if(d&&window.closeAllCopyDropdowns)window.closeAllCopyDropdowns();}
   window.mgsResolvePrompt=function(card,kind,manual){return resolve(card,kind,manual);};
-  function resolvedCopyText(id,btn){var card=cardFor(btn),kind=btn&&btn.dataset&&btn.dataset.copyKind||'all',r=resolve(card,'copy',{});if(!r.ok){window.showToast&&window.showToast(r.error);return Promise.resolve(false);}var txt=kind==='negative'?'NEGATIVE PROMPT :\n'+r.fields.negative:kind==='prompt'?'PROMPT :\n'+r.fields.prompt:'PROMPT :\n'+r.fields.prompt+(r.fields.negative?'\n\n NEGATIVE PROMPT :\n'+r.fields.negative:'');return copy(txt,btn,card);}
+  function resolvedCopyText(id,btn){var card=cardFor(btn),kind=btn&&btn.dataset&&btn.dataset.copyKind||'all',r=resolve(card,'copy',{});if(!r.ok){window.showToast&&window.showToast(r.error);return Promise.resolve(false);}var txt=kind==='negative'?'NEGATIVE PROMPT :\n'+r.fields.negative:kind==='prompt'?'PROMPT :\n'+r.fields.prompt:'PROMPT :\n'+r.fields.prompt+(r.fields.negative?'\n\nNEGATIVE PROMPT :\n'+r.fields.negative:'');return copy(txt,btn,card);}
   window.copyPromptOnly=function(btn){var c=cardFor(btn),r=resolve(c,'copy',{__sections:['prompt']});closeMenu(btn);if(!r.ok){window.showToast&&window.showToast(r.error);return;}var pTxt='';var _pb=c&&c.querySelector&&c.querySelector('.prompttextbox');if(_pb){var _cl=_pb.cloneNode(true);var _a=_cl.querySelector('.negative-heading'),_b=_cl.querySelector('.negative-text');if(_a)_a.parentNode.removeChild(_a);if(_b)_b.parentNode.removeChild(_b);pTxt=(_cl.textContent||'').trim();}if(!pTxt)pTxt=r.fields.prompt||'';copy('PROMPT :\n'+pTxt,btn,c);};
   window.copyNegativePrompt=function(btn){var c=cardFor(btn),r=resolve(c,'copy',{__sections:['negative']});closeMenu(btn);if(!r.ok){window.showToast&&window.showToast(r.error);return;}var nTxt='';var _negEl=c&&c.querySelector&&c.querySelector('.negative-text');if(_negEl)nTxt=(_negEl.textContent||'').trim();if(!nTxt)nTxt=r.fields.negative||'';copy('NEGATIVE PROMPT :\n'+nTxt,btn,c);};
-  window.copyAllPrompt=function(btn){var c=cardFor(btn),r=resolve(c,'copy',{__sections:['prompt','negative']});closeMenu(btn);if(!r.ok){window.showToast&&window.showToast(r.error);return;}var pTxt='',nTxt='';var _pb=c&&c.querySelector&&c.querySelector('.prompttextbox');if(_pb){var _negEl=_pb.querySelector('.negative-text');nTxt=_negEl?(_negEl.textContent||'').trim():'';var _clone=_pb.cloneNode(true);var _nh=_clone.querySelector('.negative-heading'),_nt=_clone.querySelector('.negative-text');if(_nh)_nh.parentNode.removeChild(_nh);if(_nt)_nt.parentNode.removeChild(_nt);pTxt=(_clone.textContent||'').trim();}if(!pTxt){pTxt=r.fields.prompt||'';nTxt=nTxt||r.fields.negative||'';}copy('PROMPT :\n'+pTxt+(nTxt?'\n\n NEGATIVE PROMPT :\n'+nTxt:''),btn,c);};
-  window.copyCustomizedPrompt=function(type,btn){var card=window.cpResolveTargetCard&&window.cpResolveTargetCard(),effective=window.cpEffectiveValues&&window.cpEffectiveValues();if(!effective||!effective.ok){window.cpShowToast&&window.cpShowToast('Copy blocked — '+(effective&&effective.error||'Section 14 defaults are unavailable.'));return Promise.resolve(false);}var manual=effective.values,secs=type==='negative'?['negative']:type==='main'?['prompt']:['prompt','negative'],r=resolve(card,'after',Object.assign({},manual,{__sections:secs}));if(!r.ok){window.cpShowToast&&window.cpShowToast(r.error);return Promise.resolve(false);}var text=type==='negative'?'NEGATIVE PROMPT :\n'+r.fields.negative:type==='main'?'PROMPT :\n'+r.fields.prompt:'PROMPT :\n'+r.fields.prompt+(r.fields.negative?'\n\n NEGATIVE PROMPT :\n'+r.fields.negative:'');return copyCustomizedWithFeedback(text,btn,card);};
+  window.copyAllPrompt=function(btn){var c=cardFor(btn),r=resolve(c,'copy',{__sections:['prompt','negative']});closeMenu(btn);if(!r.ok){window.showToast&&window.showToast(r.error);return;}var pTxt='',nTxt='';var _pb=c&&c.querySelector&&c.querySelector('.prompttextbox');if(_pb){var _negEl=_pb.querySelector('.negative-text');nTxt=_negEl?(_negEl.textContent||'').trim():'';var _clone=_pb.cloneNode(true);var _nh=_clone.querySelector('.negative-heading'),_nt=_clone.querySelector('.negative-text');if(_nh)_nh.parentNode.removeChild(_nh);if(_nt)_nt.parentNode.removeChild(_nt);pTxt=(_clone.textContent||'').trim();}if(!pTxt){pTxt=r.fields.prompt||'';nTxt=nTxt||r.fields.negative||'';}copy('PROMPT :\n'+pTxt+(nTxt?'\n\nNEGATIVE PROMPT :\n'+nTxt:''),btn,c);};
+  window.copyCustomizedPrompt=function(type,btn){var card=window.cpResolveTargetCard&&window.cpResolveTargetCard(),effective=window.cpEffectiveValues&&window.cpEffectiveValues();if(!effective||!effective.ok){window.cpShowToast&&window.cpShowToast('Copy blocked — '+(effective&&effective.error||'Section 14 defaults are unavailable.'));return Promise.resolve(false);}var manual=effective.values,secs=type==='negative'?['negative']:type==='main'?['prompt']:['prompt','negative'],r=resolve(card,'after',Object.assign({},manual,{__sections:secs}));if(!r.ok){window.cpShowToast&&window.cpShowToast(r.error);return Promise.resolve(false);}var text=type==='negative'?'NEGATIVE PROMPT :\n'+r.fields.negative:type==='main'?'PROMPT :\n'+r.fields.prompt:'PROMPT :\n'+r.fields.prompt+(r.fields.negative?'\n\nNEGATIVE PROMPT :\n'+r.fields.negative:'');return copyCustomizedWithFeedback(text,btn,card);};
   document.querySelectorAll('.universal-card').forEach(function(card){
     var media=card.querySelector('.universal-media'),meta=media&&media.querySelector('.mgs-prompt-contract[data-contract]');
     if(meta){var data=meta.getAttribute('data-contract');try{var parsed=JSON.parse(data);if(parsed&&parsed.version==='1.0')card.setAttribute('data-mgs-contract',data);}catch(e){card.setAttribute('data-mgs-contract','!invalid!');}}
