@@ -19130,6 +19130,23 @@ function openCustomizePromptPopup(triggerEl) {
   // 2. Parse Step 4 Options via Unified Parser
   var rawStep4Text = unifiedData.rawStep4 || (typeof cpGetRawStep4Text === 'function' ? cpGetRawStep4Text(targetCard) : '');
   var step4Map = typeof cpParseStep4MapFromText === 'function' ? cpParseStep4MapFromText(rawStep4Text) : {};
+  var contractOptions = null;
+  if (targetCard && targetCard.getAttribute) {
+    try {
+      var contractRaw = targetCard.getAttribute('data-mgs-contract') || '';
+      if (!contractRaw && targetCard.querySelector) {
+        var contractNode = targetCard.querySelector('.mgs-prompt-contract[data-contract]');
+        contractRaw = contractNode && contractNode.getAttribute('data-contract') || '';
+      }
+      var contractJson = contractRaw ? JSON.parse(contractRaw) : null;
+      if (contractJson && contractJson.version === '1.0' && Array.isArray(contractJson.variables)) {
+        contractOptions = contractJson.variables.filter(function(v) { return v && v.name && Array.isArray(v.options); }).map(function(v) {
+          return {name:v.name, bracket:'[' + v.name + ']', options:v.options.slice()};
+        });
+      }
+    } catch (contractOptionsError) {}
+  }
+  if (contractOptions && contractOptions.length) variables = contractOptions;
 
   var hasOptions = variables && variables.length > 0 && variables.some(function(v) { return v.options && v.options.length > 0; });
 
@@ -19173,7 +19190,25 @@ function openCustomizePromptPopup(triggerEl) {
     vars: varsMap,
     selections: {}, original_defaults: null, working_values: null, manual_overrides: Object.create(null)
   };
-  if(targetCard){targetCard._parsedPrompt=mainPrompt;targetCard._parsedNegativePrompt=negPrompt;}
+  if(targetCard){
+    var promptContract=cpContractData();
+    if(promptContract&&promptContract.ok&&!promptContract.legacy&&promptContract.data.variables&&promptContract.data.variables.length){
+      var tokenValues=[];
+      promptContract.data.variables.forEach(function(v){[v.copy,v.after].forEach(function(value){if(value)tokenValues.push({value:value,name:v.name});});});
+      tokenValues.sort(function(a,b){return String(b.value).length-String(a.value).length;});
+      tokenValues.forEach(function(entry){
+        var escaped=String(entry.value).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+        var token='['+String(entry.name)+']';
+        var replaceLiteral=function(text){return String(text||'').replace(new RegExp(escaped,'gi'),token);};
+        cpCurrentData.rawMainPrompt=replaceLiteral(cpCurrentData.rawMainPrompt);
+        cpCurrentData.rawNegPrompt=replaceLiteral(cpCurrentData.rawNegPrompt);
+      });
+      cpCurrentData.mainPrompt=cpCurrentData.rawMainPrompt;
+      cpCurrentData.negativePrompt=cpCurrentData.rawNegPrompt;
+      mainPrompt=cpCurrentData.rawMainPrompt;negPrompt=cpCurrentData.rawNegPrompt;
+    }
+    targetCard._parsedPrompt=mainPrompt;targetCard._parsedNegativePrompt=negPrompt;
+  }
   window.cpActiveState = cpCurrentData;
   cpInitializeDefaultState(true);
 
