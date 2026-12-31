@@ -1,0 +1,8 @@
+MGS-TB-11 — SHA-256 hashes
+Generated: 2026-12-31
+Repository: drm442001/MGS-Intelligent-Prompt-System
+
+9107e0b24c896d9330776c09e32f5d36586ec93e15100c26e6ddc1a8b0a434de  Prompt Library Engine v2.5.6 - Test.html
+0322822c5e939ca9883455b97928494df0d82f4ab40199a01a2680be8f0f3caf  Prompt Library Engine v2.5.6.html
+0322822c5e939ca9883455b97928494df0d82f4ab40199a01a2680be8f0f3caf  backups/mgs-tb11-original-engine-v2.5.6.html
+3556375db8d7b706bfa2d0909ace4d3d25778228237f4d978425947c724e45aa  tests/tb11-branding.test.js
