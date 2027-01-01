@@ -106,8 +106,75 @@ engine IIFE tail). Engine: 306,539 → **399,161 bytes**; SHA-256
   template export, variable resolution and all prior functionality remain
   intact (68/68 regression checks PASS).
 
+### [1.0.1] — 2026-12-31 — Windows batch fix + Chrome detection + F5/F6/F7 module completion
+
+### Fixed — Windows batch scripts (root cause)
+
+- **`SETUP.bat` CMD parse error** (`. was unexpected at this time`): an
+  unescaped `(` inside an `echo` line within a parenthesized `if` block
+  (`echo     ("channel: chrome"). Either:`) broke block parsing. Both
+  `SETUP.bat` and `RUN-TESTS.bat` were rewritten: no raw parentheses in
+  `echo` text inside blocks, balanced block structure, ASCII-only, CRLF
+  line endings, no BOM.
+- **Chrome detection rewritten**: checks `%ProgramFiles%`,
+  `%ProgramFiles(x86)%`, `%LocalAppData%` Chrome paths, `PATH`
+  (`where chrome`), and registry lookups (`HKLM`/`HKCU` App Paths).
+  Reports the exact executable found; if missing, shows a clear actionable
+  message with https://www.google.com/chrome/ and never falsely reports
+  Chrome as installed.
+- **Node.js check**: verifies presence and major version >= 18; npm
+  presence checked; `npm install` uses `call` so the script continues.
+- **Safe re-runs**: setup is idempotent; output directories created as
+  needed; window stays open on errors with the actual error shown.
+- **Spaces in paths supported**: `cd /d "%~dp0"` handles paths such as
+  `C:\Users\Laxmi Flex\Desktop\tb12-chrome-tests`.
+- **Marathi Windows instructions** added to the package README.
+
+### Fixed — package self-containment
+
+- Engine HTML included at the package root with the exact helper filename
+  `Prompt Library Engine v2.5.6 - Test.html`; `lib/server.js` serves the
+  package directory so the extracted package runs standalone.
+
+### Added — F5/F6/F7 module completion (authorized gaps closed)
+
+Three gaps found during the final audit were closed in the TB-12 MGS module
+(six surgical edits; no other engine changes):
+
+- **F5 Smart Crop 3:2 preset**: added `smart-ratio-3-2` to
+  `MGS_CROP_PRESETS` (`{ name:"Smart · 3:2 Ratio", mode:"smart",
+  target:"subject", ratio:"3:2", fit:"cover", focus:"center" }`).
+  `mgsSmartCropRect` already handled arbitrary `"3:2"` ratio strings.
+- **F6 1200×630 thumbnail target**: added `MGS.THUMB_W = 1200` /
+  `MGS.THUMB_H = 630` constants and an `mgsTargetBox()` helper (scale-to-fit
+  inside the exact box, never upscales); `mgsExportWebP` now honors
+  `opts.targetBox` (falls back to `mgsTargetSize`/`maxEdge`).
+- **F6/F7 branding-aware exports**: added `mgsBrandingEnabled()` (reads the
+  engine `S.brandOn` toggle, falling back to the settings flag).
+  `mgsExportOneWebP` and `mgsExportAllZIP` rewritten: branding **off** →
+  clean 1200×630 WebP export with no logo required; branding **on** → logo
+  compositing as before (no silent unbranded export). Export toast now
+  states whether branding was on or off.
+- Engine size: 399,161 → **401,305 bytes**; new SHA-256
+  `c9696a39d221888a89951d81336f312504f5ed0aaeb81d32c74c7e7f23e2369d`
+  (CRLF preserved, `node --check` clean on the full script block).
+
+### Changed — test suite
+
+- `tests/tb12-branding.test.js`: the F5 smart-preset assertion updated to
+  the legitimately expanded 4-option count (new 3:2 preset) **and** split
+  into two checks (option count + 3:2 option presence). Added 11 targeted
+  assertions covering the new F5 3:2 preset shape and crop geometry, the
+  F6 1200×630 target constants, and the F6/F7 branding-aware flag.
+- **tb12: 86 → 98 checks** (87 after the F5 split + 11 targeted); totals:
+  **166/166 PASS** (tb12 98 + tb11 26 + shared-contract 23 + UP-17A 19).
+  No test deleted, skipped, or weakened.
+
 ### Status
 
 - **Milestone: PARTIAL** — implementation and automated verification
-  complete (154/154); real Windows Chrome verification PENDING per the
-  acceptance criteria.
+  complete (166/166); F5/F6/F7 module gaps closed. Real Windows Chrome
+  verification remains PENDING. Real-browser launch is BLOCKED in the build
+  sandbox (no Chrome binary; Playwright browser CDN unreachable) — the
+  reproducible Windows package is the delivery vehicle for the owner's
+  execution.

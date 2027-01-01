@@ -4324,6 +4324,8 @@ var PLX = (function () {
     LOGO_MAX_OPACITY: 1,
     MAX_IMAGE_BYTES: 20 * 1024 * 1024,   // 20 MB per thumbnail image
     THUMB_MAX_PX: 2048,                  // max edge for working thumbnails
+    THUMB_W: 1200,                       // thumbnail export target box width (standard)
+    THUMB_H: 630,                        // thumbnail export target box height (standard)
     ZIP_STORE_MAGIC: "PK\x05\x06",       // End Of Central Directory signature
     SETTINGS_SCHEMA: "mgs-thumbnail-branding/settings",
     SETTINGS_VERSION: 1
@@ -4347,7 +4349,9 @@ var PLX = (function () {
     "smart-balanced": { name: "Smart · Balanced", mode: "smart", target: "subject",
       ratio: "1:1", fit: "cover", focus: "center" },
     "smart-square-thumb": { name: "Smart · Square Thumb", mode: "smart", target: "subject",
-      ratio: "1:1", fit: "contain", focus: "center" }
+      ratio: "1:1", fit: "contain", focus: "center" },
+    "smart-ratio-3-2": { name: "Smart · 3:2 Ratio", mode: "smart", target: "subject",
+      ratio: "3:2", fit: "cover", focus: "center" }
   };
 
   /* ------------------------------------------------------------------ *
@@ -4602,6 +4606,25 @@ var PLX = (function () {
     if (h < 1) h = 1;
     return { w: w, h: h };
   }
+  // Scale to fit inside an exact target box (e.g. 1200x630), preserving
+  // aspect ratio. Never upscales (matches mgsTargetSize behavior).
+  function mgsTargetBox(sourceW, sourceH, boxW, boxH) {
+    boxW = Math.max(1, mgsPos(boxW, MGS.THUMB_W));
+    boxH = Math.max(1, mgsPos(boxH, MGS.THUMB_H));
+    var w = mgsPos(sourceW, boxW), h = mgsPos(sourceH, boxH);
+    if (!w || !h) return { w: boxW, h: boxH };
+    var scale = Math.min(1, Math.min(boxW / w, boxH / h));
+    w = Math.round(w * scale); h = Math.round(h * scale);
+    if (w < 1) w = 1;
+    if (h < 1) h = 1;
+    return { w: w, h: h };
+  }
+  // Branding enabled = engine TB-11 toggle (S.brandOn) when present,
+  // otherwise the TB-12 settings flag.
+  function mgsBrandingEnabled() {
+    if (typeof S.brandOn === "boolean") return S.brandOn;
+    return !!(S.mgsSettings && S.mgsSettings.branding && S.mgsSettings.branding.on);
+  }
   function mgsLayoutRect(outW, outH, logoW, logoH, pos, margin) {
     margin = mgsClamp(mgsPos(margin, 0), 0, MGS.LOGO_MAX_MARGIN);
     var availW = Math.max(1, outW - 2 * margin);
@@ -4676,8 +4699,11 @@ var PLX = (function () {
     opts = mgsSafeObj(opts);
     return mgsLoadImageEl(source).then(function (img) {
       if (!img) return { ok: false, reason: "Source image unavailable." };
-      var target = mgsTargetSize(img.naturalWidth || img.width, img.naturalHeight || img.height,
-        mgsPos(opts.maxEdge, THUMB_MAX_PX));
+      var target = opts.targetBox
+        ? mgsTargetBox(img.naturalWidth || img.width, img.naturalHeight || img.height,
+          opts.targetBox.w, opts.targetBox.h)
+        : mgsTargetSize(img.naturalWidth || img.width, img.naturalHeight || img.height,
+          mgsPos(opts.maxEdge, THUMB_MAX_PX));
       var canvas = mgsTry(function () { var c = document.createElement("canvas"); c.width = target.w; c.height = target.h; return c; }, null);
       if (!canvas) return { ok: false, reason: "Canvas is unavailable in this browser." };
       var ctx = canvas.getContext && canvas.getContext("2d");
@@ -5736,64 +5762,87 @@ var PLX = (function () {
   function mgsExportOneWebP(p, slotName) {
     var entry = p.thumbs && p.thumbs[slotName];
     if (!entry) { mgsWarn("No image in the " + mgsSlotLabel(slotName) + " slot."); return; }
+    var brandOn = mgsBrandingEnabled();
+    var finish = function (r, branded) {
+      if (!r.ok) { mgsWarn(r.reason); return; }
+      mgsDownloadBlob(r.blob, mgsTry(function () {
+        return (p.num ? String(p.num) + "-" : "") + mgsSlotLabel(slotName) + ".webp";
+      }, "export.webp"));
+      toast("MGS: WebP exported (" + r.width + "×" + r.height + ", " +
+        (branded ? "branding on" : "branding off") + ").");
+    };
+    var exportImg = function (img, logoImg) {
+      if (logoImg) img.mgsLogoEl = logoImg;
+      var comp = mgsCompositeState(p);
+      return mgsExportWebP(img, {
+        targetBox: { w: MGS.THUMB_W, h: MGS.THUMB_H },
+        quality: mgsTry(function () { return S.mgsSettings.webp.quality; }, 0.92),
+        composite: brandOn ? { opacity: comp.opacity, position: comp.position, margin: comp.margin } : null
+      });
+    };
+    if (!brandOn) {
+      // Branding disabled: export the clean image, no logo required.
+      mgsLoadImageEl(entry.url).then(function (img) {
+        if (!img) { mgsWarn("Thumbnail image could not be decoded."); return; }
+        exportImg(img, null).then(function (r) { finish(r, false); });
+      });
+      return;
+    }
     mgsLogoBlobURL(mgsKey(p.libId, p.uid)).then(function (logoURL) {
       if (!logoURL) { mgsWarn("No logo stored — add a logo before exporting (no silent unbranded export)."); return; }
       mgsLoadImageEl(logoURL).then(function (logoImg) {
         if (!logoImg) { mgsWarn("Logo image could not be decoded."); return; }
         mgsLoadImageEl(entry.url).then(function (img) {
           if (!img) { mgsWarn("Thumbnail image could not be decoded."); return; }
-          img.mgsLogoEl = logoImg;
-          var comp = mgsCompositeState(p);
-          mgsExportWebP(img, {
-            maxEdge: mgsTry(function () { return S.mgsSettings.webp.maxEdge; }, THUMB_MAX_PX),
-            quality: mgsTry(function () { return S.mgsSettings.webp.quality; }, 0.92),
-            composite: { opacity: comp.opacity, position: comp.position, margin: comp.margin }
-          }).then(function (r) {
-            if (!r.ok) { mgsWarn(r.reason); return; }
-            mgsDownloadBlob(r.blob, mgsTry(function () {
-              return (p.num ? String(p.num) + "-" : "") + mgsSlotLabel(slotName) + ".webp";
-            }, "export.webp"));
-            toast("MGS: WebP exported (" + r.width + "×" + r.height + ", verified image/webp).");
-          });
+          exportImg(img, logoImg).then(function (r) { finish(r, true); });
         });
       });
     });
   }
   function mgsExportAllZIP(p) {
     if (!p) { mgsWarn("Select a prompt first."); return; }
-    var logoURL = mgsLogoBlobURL(mgsKey(p.libId, p.uid));
+    var brandOn = mgsBrandingEnabled();
     var files = [];
     var base = (p.num ? String(p.num) + "-" : "") + "mgs-" + mgsTry(function () { return PLX.shortTitle ? PLX.shortTitle(p.fields.title) : p.fields.title; }, "export");
-    logoURL.then(function (url) {
-      if (!url) { mgsWarn("No logo stored — Export All needs a logo (no silent unbranded export)."); return; }
-      mgsLoadImageEl(url).then(function (logoImg) {
-        var comp = mgsCompositeState(p);
-        var chain = Promise.resolve();
-        mgsSlots().forEach(function (slot) {
-          var entry = p.thumbs && p.thumbs[slot];
-          if (!entry) return;
-          chain = chain.then(function () {
-            return mgsLoadImageEl(entry.url).then(function (img) {
-              if (!img) return;
-              img.mgsLogoEl = logoImg;
-              return mgsExportWebP(img, {
-                maxEdge: mgsTry(function () { return S.mgsSettings.webp.maxEdge; }, THUMB_MAX_PX),
-                quality: mgsTry(function () { return S.mgsSettings.webp.quality; }, 0.92),
-                composite: { opacity: comp.opacity, position: comp.position, margin: comp.margin }
-              }).then(function (r) {
-                if (r.ok) files.push({ name: base + "-" + slot + ".webp", data: r.blob, type: "image/webp" });
-              });
+    var runSlots = function (logoImg) {
+      var comp = mgsCompositeState(p);
+      var chain = Promise.resolve();
+      mgsSlots().forEach(function (slot) {
+        var entry = p.thumbs && p.thumbs[slot];
+        if (!entry) return;
+        chain = chain.then(function () {
+          return mgsLoadImageEl(entry.url).then(function (img) {
+            if (!img) return;
+            if (logoImg) img.mgsLogoEl = logoImg;
+            return mgsExportWebP(img, {
+              targetBox: { w: MGS.THUMB_W, h: MGS.THUMB_H },
+              quality: mgsTry(function () { return S.mgsSettings.webp.quality; }, 0.92),
+              composite: brandOn ? { opacity: comp.opacity, position: comp.position, margin: comp.margin } : null
+            }).then(function (r) {
+              if (r.ok) files.push({ name: base + "-" + slot + ".webp", data: r.blob, type: "image/webp" });
             });
           });
         });
-        chain.then(function () {
-          if (!files.length) { mgsWarn("No exportable thumbnail images for this prompt."); return; }
-          return mgsZip(files).then(function (zip) {
-            if (!zip) { mgsWarn("ZIP build failed."); return; }
-            mgsDownloadBlob(zip, base + "-mgs-export-all.zip");
-            toast("MGS: Export All complete — " + files.length + " file(s) in one ZIP.");
-          });
+      });
+      chain.then(function () {
+        if (!files.length) { mgsWarn("No exportable thumbnail images for this prompt."); return; }
+        return mgsZip(files).then(function (zip) {
+          if (!zip) { mgsWarn("ZIP build failed."); return; }
+          mgsDownloadBlob(zip, base + "-mgs-export-all.zip");
+          toast("MGS: Export All complete — " + files.length + " file(s) in one ZIP.");
         });
+      });
+    };
+    if (!brandOn) {
+      // Branding disabled: export clean images, no logo required.
+      runSlots(null);
+      return;
+    }
+    mgsLogoBlobURL(mgsKey(p.libId, p.uid)).then(function (url) {
+      if (!url) { mgsWarn("No logo stored — Export All needs a logo (no silent unbranded export)."); return; }
+      mgsLoadImageEl(url).then(function (logoImg) {
+        if (!logoImg) { mgsWarn("Logo image could not be decoded."); return; }
+        runSlots(logoImg);
       });
     });
   }

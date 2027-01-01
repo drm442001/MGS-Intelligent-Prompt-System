@@ -36,6 +36,22 @@ node --version
 chrome --version
 ```
 
+**Chrome auto-detection (v1.0.1):** `SETUP.bat` and `RUN-TESTS.bat` detect
+Chrome automatically by checking, in order:
+
+1. `%ProgramFiles%\Google\Chrome\Application\chrome.exe`
+2. `%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe`
+3. `%LocalAppData%\Google\Chrome\Application\chrome.exe`
+4. `chrome` on `PATH`
+5. Registry lookups: `HKLM` and `HKCU` →
+   `SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe`
+
+If Chrome is not found, the scripts display a clear message with the official
+install URL (https://www.google.com/chrome/) and never report Chrome as
+installed. After installing Chrome, simply run `SETUP.bat` again — it is safe
+to run repeatedly. Paths containing spaces (e.g.
+`C:\Users\Laxmi Flex\Desktop\tb12-chrome-tests`) are handled automatically.
+
 ## 2. Package file list
 
 ```

@@ -103,3 +103,27 @@ Example (visible browser): open `Run` → `cmd` → `set MGS_HEADED=1` then run
   key screenshots from `test-output/screenshots/` to the owner's verification.
 - Until that report shows **PASS**, browser-only functionality is **PENDING**
   and the TB-12 milestone remains **PARTIAL**.
+
+## Marathi Windows guidance (मराठी मार्गदर्शन)
+
+**тігін ही पॅकेज Windows वर कशी वापरायची:**
+
+1. **डाउनलोड करा** — वरील लिंकवरून ZIP फाइल डाउनलोड करा.
+2. **एक्स्ट्रॅकट करा** — ZIP वर रायट-क्लिक करा → "Extract All" → "Extract".
+3. **SETUP.bat चागवा** — `tb12-chrome-tests`โฟल्डरमध्ये `SETUP.bat` वर डबल-क्लिक करा.
+   - ती Node.js, Google Chrome तपासेल आणि मग dependancys installera.
+   - Google Chrome नाहीత्यासल तर ती सांगுलेल — Chrome डाउनलोड करा
+     (https://www.google.com/chrome/) आणि पुन्हा `SETUP.bat` चागवा.
+4. **RUN-TESTS.bat चागवा** — setup पूर्ण झाल्यावर `RUN-TESTS.bat` वर डबल-क्लिक करा.
+   - ती real Chrome browser मध्ये २० test scenarios run करेल.
+   - test झाल्यावर `test-output\TB12-CHROME-TEST-REPORT.md`  ouvert होईल.
+5. **result पाहा** — त्या रिपोर्टमध्ये PASS असेल तर काम पूर्ण. FAIL असेल तर
+   त्या file مان error वाचा आणि तरुण दर्शविलेल्या तрюझ्यांगडामाineshell
+   œuvre करा.
+
+**आवश्यक mount:** Windows 10/11, Node.js 18+ (https://nodejs.org/),
+Google Chrome (https://www.google.com/chrome/). ником 路径 containing
+spaces घाबरावाची नाही — पॅकेज स्वतः त्याची चांभार्या handle करेल.
+
+**तरुण:** हा पॅकेज Git, GitHub Desktop किंवा Terminal वापरायला
+ patterns करत नाही — फक्त SETUP.bat आणि RUN-TESTS.bat चागवा.

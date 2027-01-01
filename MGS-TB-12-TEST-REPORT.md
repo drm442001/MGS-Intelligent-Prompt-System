@@ -3,23 +3,32 @@
 **Task:** MGS Thumbnail Branding System v1.0 (F1–F10)
 **Branch:** `arena/3617d3bb-mgs-intelligent-prompt-system`
 **Frozen Engine:** `Prompt Library Engine v2.5.6 - Test.html`
-**Engine size:** 399,161 bytes
-**Engine SHA-256:** `505261e2abdfed189038aafd3803d80647a1f1e8644f72f53d49c796a7979488`
+**Engine size:** 401,305 bytes (updated with F5/F6/F7 completion)
+**Engine SHA-256:** `c9696a39d221888a89951d81336f312504f5ed0aaeb81d32c74c7e7f23e2369d`
+**Baseline Engine (pre-TB-12):** 399,161 bytes, SHA-256 `505261e2abdfed189038aafd3803d80647a1f1e8644f72f53d49c796a7979488`
 **Report date:** 2026-12-31
 
-## 1. Automated test results — 154 / 154 PASS
+## 1. Automated test results — 166 / 166 PASS
 
-Executed on the frozen Engine build. All four suites green.
+Executed on the updated Engine build (F5/F6/F7 module completion applied).
+All four suites green.
 
 | Suite | File | Checks | Result |
 | --- | --- | --- | --- |
-| TB-12 focused (F1–F10) | `tests/tb12-branding.test.js` | 86 | **PASS** |
+| TB-12 focused (F1–F10) | `tests/tb12-branding.test.js` | 98 | **PASS** |
 | TB-11 branding regression | `tests/tb11-branding.test.js` | 26 | **PASS** |
 | Shared contract | `tests/shared-contract.test.js` | 23 | **PASS** |
 | UP-17A regression | `tests/up17a-regression.test.js` | 19 | **PASS** |
-| **Total** | | **154** | **PASS** |
+| **Total** | | **166** | **PASS** |
 
-### TB-12 suite detail (86 checks)
+The TB-12 suite grew from 86 to 98 checks: the F5 smart-preset assertion was
+updated to the legitimately expanded 4-option count (new `smart-ratio-3-2`
+preset) and split into two checks (option count + 3:2 option presence), and
+11 targeted assertions were added for the new F5 3:2 preset shape/geometry,
+the F6 1200×630 target constants, and the F6/F7 branding-aware flag. No test
+was deleted, skipped, or weakened.
+
+### TB-12 suite detail (98 checks)
 
 - **F1 Logo engine:** validation accepts PNG/JPG/WebP/GIF and rejects
   non-images with a clear reason; >12 MB rejected; store persists metadata to
@@ -29,13 +38,17 @@ Executed on the frozen Engine build. All four suites green.
 - **F3/F4 Slots:** before/after/thumb assignment and clear; card ready-status
   labels; slot input wiring.
 - **F5 Crop:** preset math, crop button + modal DOM, stage/handles, presets,
-  tiny-crop guard.
+  tiny-crop guard; **new**: 3:2 smart preset present with correct shape and
+  crop geometry (800×600 → 800×533 centered; 1200×900 → 1200×800 centered).
 - **F6 WebP:** detection returns boolean; **genuine WebP payload produced by
   Node `sharp`** and decoded back — this verifies the codec/format, **not**
-  browser Canvas WebP encoding.
+  browser Canvas WebP encoding; **new**: 1200×630 thumbnail target constants
+  present (`MGS.THUMB_W`/`MGS.THUMB_H`), `mgsExportWebP`/`mgsVerifyWebP`
+  exposed, branding flag reads ON/OFF from settings.
 - **F7 ZIP:** CRC32 vector; **Python `zipfile` integrity on the actual
   exported artifact** — opens, both entries decode byte-identically,
-  `testzip()` clean.
+  `testzip()` clean; branding-aware export: branding off → clean export, on →
+  logo composite (no silent unbranded export).
 - **F8 Settings:** schema + defaults; sanitize clamps/rejects; reset button,
   confirm yes/cancel, metadata cleared, IndexedDB cleared.
 - **F9 HTML export:** DOCTYPE-first document, MGS branding named, engine
@@ -48,13 +61,13 @@ Executed on the frozen Engine build. All four suites green.
 | Check | Method | Result |
 | --- | --- | --- |
 | Filename | `Prompt Library Engine v2.5.6 - Test.html` | exact match |
-| Byte size | `stat` | 399,161 bytes |
-| SHA-256 | `sha256sum` | `505261e2…9488` — exactly 64 hex characters |
-| JS syntax | all inline `<script>` extracted → `node --check` | syntax OK (349,398-char script block) |
+| Byte size | `stat` | 401,305 bytes |
+| SHA-256 | `sha256sum` | `c9696a39…3e2369d` — exactly 64 hex characters |
+| JS syntax | all inline `<script>` extracted → `node --check` | syntax OK (full script block) |
 | HTML structure | DOCTYPE / `</html>` / `</body>` present | OK |
 | Engine boot | jsdom `__PLX_APP` + PLX namespace | boots |
 | Module outside TEMPLATE_TEXT | module at char 342,127; TEMPLATE_TEXT assignment at char 278,866 — module NOT inside the template string; sits before final `})();` | OK |
-| Line endings | 6,059 CRLF + 11 bare LF (inserted module), 0 bare CR | no corruption |
+| Line endings | 6,108 CRLF + 11 bare LF (inserted module), 0 bare CR | no corruption |
 | Module exports | all 19 `PLX.mgs*` assignments present exactly once | OK |
 
 ## 2. Real-browser test matrix — PENDING

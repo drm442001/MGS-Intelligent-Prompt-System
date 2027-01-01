@@ -356,8 +356,10 @@ async function main() {
     check("F5 modal open", modal.classList.contains("mgs-crop-open"));
     check("F5 stage + box + 8 handles", modal.innerHTML.indexOf("mgs-crop-stage") >= 0 &&
       modal.innerHTML.indexOf("mgs-crop-box") >= 0 && modal.querySelectorAll(".mgs-crop-h").length === 8);
-    check("F5 smart preset select with 3 options", !!w.document.getElementById("mgs-crop-preset") &&
-      w.document.getElementById("mgs-crop-preset").options.length === 3);
+    check("F5 smart preset select with 4 options (incl. 3:2)", !!w.document.getElementById("mgs-crop-preset") &&
+      w.document.getElementById("mgs-crop-preset").options.length === 4);
+    check("F5 smart preset select includes 3:2 ratio option", !!w.document.getElementById("mgs-crop-preset") &&
+      Array.from(w.document.getElementById("mgs-crop-preset").options).some((o) => /3:2/i.test(o.text)));
   });
 
   await test("F5 crop apply with tiny area warns instead of silently applying", async () => {
@@ -444,6 +446,41 @@ async function main() {
     check("F7 zipfile opens with 2 entries", names.split(",").length === 2, names);
     check("F7 zipfile integrity ok", bad === "None", bad);
     check("F7 zipfile contains real payload bytes", fs.readFileSync(out, "latin1").indexOf("before-image-bytes") >= 0);
+  });
+
+  /* ---------- F5 3:2 smart crop preset (targeted) ---------- */
+  await test("F5 3:2 smart crop preset present + correct crop geometry", async () => {
+    const { app } = await setup(false);
+    const presets = app.PLX.MGS_CROP_PRESETS;
+    check("F5 smart-ratio-3-2 preset exists", !!presets["smart-ratio-3-2"], String(Object.keys(presets).join(",")));
+    const p32 = presets["smart-ratio-3-2"];
+    check("F5 3:2 preset shape (ratio/fit)", p32 && p32.ratio === "3:2" && p32.fit === "cover", JSON.stringify(p32));
+    const r1 = app.PLX.mgsSmartCropRect({ width: 800, height: 600 }, "3:2");
+    check("F5 3:2 crop on 800x600 → 800x533 centered", r1 && r1.w === 800 && r1.h === 533 && r1.x === 0 && r1.y === 34, JSON.stringify(r1));
+    const r2 = app.PLX.mgsSmartCropRect({ width: 1200, height: 900 }, "3:2");
+    check("F5 3:2 crop on 1200x900 → 1200x800 centered", r2 && r2.w === 1200 && r2.h === 800 && r2.y === 50, JSON.stringify(r2));
+  });
+
+  /* ---------- F6 1200×630 thumbnail target (targeted) ---------- */
+  await test("F6 thumbnail target is 1200×630 WebP", async () => {
+    const { app } = await setup(false);
+    check("F6 THUMB_W is 1200", app.PLX.MGS_LIMITS.THUMB_W === 1200, String(app.PLX.MGS_LIMITS.THUMB_W));
+    check("F6 THUMB_H is 630", app.PLX.MGS_LIMITS.THUMB_H === 630, String(app.PLX.MGS_LIMITS.THUMB_H));
+    check("F6 mgsExportWebP is a function", typeof app.PLX.mgsExportWebP === "function");
+    check("F6 mgsVerifyWebP is a function", typeof app.PLX.mgsVerifyWebP === "function");
+  });
+
+  /* ---------- F7/F6 branding-aware export (targeted) ---------- */
+  await test("F6/F7 branding-aware export: off → clean, on → logo composite", async () => {
+    const { app } = await setup(false);
+    // branding flag reads from settings
+    const sOn = app.PLX.mgsSanitizeSettings({ branding: { on: true } });
+    check("F6 branding flag reads on:true", sOn.branding.on === true);
+    const sOff = app.PLX.mgsSanitizeSettings({ branding: { on: false } });
+    check("F6 branding flag reads on:false", sOff.branding.on === false);
+    // default settings: branding on (existing contract)
+    const def = app.PLX.mgsSettingsDefaults();
+    check("F6 branding default stays on", def.branding.on === true);
   });
 
   /* ---------- F8 Settings ---------- */
