@@ -61,7 +61,8 @@ test.describe("TB-12 crop", () => {
     await page.waitForSelector("#mgs-crop-modal .mgs-crop-box", { timeout: 10_000 });
 
     // Drag the crop box's bottom-right handle to shrink the selection.
-    const handle = await page.$("#mgs-crop-modal .mgs-crop-box .mgs-crop-handle-se, #mgs-crop-modal .mgs-crop-handle-se");
+    // Handles use class .mgs-crop-h with data-dir (nw/n/ne/e/se/s/sw/w).
+    const handle = await page.$("#mgs-crop-modal .mgs-crop-box .mgs-crop-h[data-dir=\"se\"]");
     if (!handle) {
       // Fallback: drag the box itself if no explicit SE handle exists.
       const box = await page.$("#mgs-crop-modal .mgs-crop-box");

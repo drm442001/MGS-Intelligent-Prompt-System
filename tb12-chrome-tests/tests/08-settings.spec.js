@@ -17,6 +17,9 @@ test.describe("TB-12 settings + factory reset", () => {
   test("17. Settings import/export", async ({ page }) => {
     await openEngine(page);
     await addFixtureLibrary(page);
+    // Settings panel lives in panel-publisher (hidden unless its tab is active).
+    await page.evaluate(() => window.__PLX_APP.setTab("publisher"));
+    await page.waitForTimeout(200);
 
     // Mutate settings through the API, then export via the UI button.
     await page.evaluate(() => {
@@ -69,6 +72,10 @@ test.describe("TB-12 settings + factory reset", () => {
     await page.setInputFiles("#mgsSlotInput", SAMPLE);
     await page.waitForTimeout(500);
     await shot(page, "18-before-reset");
+
+    // Settings panel (Factory Reset button) lives in panel-publisher.
+    await page.evaluate(() => window.__PLX_APP.setTab("publisher"));
+    await page.waitForTimeout(200);
 
     const before = await page.evaluate(() => ({
       meta: Object.keys(window.__PLX_APP.PLX.mgsLogoMeta()).length,

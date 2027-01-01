@@ -56,7 +56,12 @@ test.describe("TB-12 logo lifecycle", () => {
           const db = req.result;
           if (!db.objectStoreNames.contains("logos")) { resolve({ meta, blob: null }); return; }
           const get = db.transaction("logos", "readonly").objectStore("logos").getAll();
-          get.onsuccess = () => resolve({ meta, blob: get.result });
+          get.onsuccess = () => {
+            // Records are { key, blob } objects; index by key.
+            const byKey = {};
+            (get.result || []).forEach((rec) => { if (rec && rec.key) byKey[rec.key] = rec.blob; });
+            resolve({ meta, blob: byKey });
+          };
         };
         req.onerror = () => resolve({ meta, blob: null });
       });

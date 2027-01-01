@@ -14,6 +14,9 @@ test.describe("TB-12 standalone HTML export", () => {
   test("19. Standalone HTML export", async ({ page }) => {
     await openEngine(page);
     await addFixtureLibrary(page);
+    // Export HTML button lives in the settings panel (panel-publisher).
+    await page.evaluate(() => window.__PLX_APP.setTab("publisher"));
+    await page.waitForTimeout(200);
 
     const dlPath = await captureDownload(
       page,
@@ -32,6 +35,9 @@ test.describe("TB-12 standalone HTML export", () => {
   test("20. Exported HTML functionality", async ({ page, browser }) => {
     await openEngine(page);
     await addFixtureLibrary(page);
+    // Export HTML button lives in the settings panel (panel-publisher).
+    await page.evaluate(() => window.__PLX_APP.setTab("publisher"));
+    await page.waitForTimeout(200);
 
     const dlPath = await captureDownload(
       page,

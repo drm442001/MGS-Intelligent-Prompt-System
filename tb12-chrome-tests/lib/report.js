@@ -66,6 +66,10 @@ function main() {
 
   let pass = rows.filter((r) => r.status === "passed").length;
   let fail = rows.filter((r) => r.status === "failed").length;
+  let timedOut = rows.filter((r) => r.status === "timedOut").length;
+  // A timed-out test is an unsuccessful test: include it in Failed so the
+  // summary matches Playwright's actual result (never double-count).
+  fail += timedOut;
   let skip = rows.filter((r) => r.status === "skipped").length;
   let total = rows.length;
 
@@ -83,6 +87,7 @@ function main() {
   lines.push(`| Tests total | ${total} |`);
   lines.push(`| Passed | ${pass} |`);
   lines.push(`| Failed | ${fail} |`);
+  lines.push(`| — of which timed out | ${timedOut} |`);
   lines.push(`| Skipped | ${skip} |`);
   lines.push(`| Result | **${fail === 0 && total > 0 ? "PASS" : "FAIL"}** |`);
   lines.push("");
@@ -93,7 +98,7 @@ function main() {
   for (const [n, name] of SCENARIOS) {
     const row = rows.find((r) => r.title.toLowerCase().includes(String(n) + "." ) ||
       r.title.toLowerCase().includes(name.toLowerCase().slice(0, 12)));
-    const status = row ? (row.status === "passed" ? "PASS" : row.status === "skipped" ? "SKIP" : "FAIL") : "NOT FOUND";
+    const status = row ? (row.status === "passed" ? "PASS" : row.status === "skipped" ? "SKIP" : row.status === "timedOut" ? "TIMED OUT" : "FAIL") : "NOT FOUND";
     lines.push(`| ${n} | ${name} | ${status} |`);
   }
   lines.push("");

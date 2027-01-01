@@ -4688,8 +4688,7 @@ var PLX = (function () {
       var done = false;
       var finish = function (r) { if (!done) { done = true; mgsTry(function () { URL.revokeObjectURL(url); }, null); resolve(r); } };
       img.onload = function () {
-        finish({ ok: true, w: img.naturalWidth, h: img.naturalHeight,
-          mime: mgsTry(function () { return URL.createObjectURL(new Blob([blob], { type: blob.type })); }, "") && blob.type });
+        finish({ ok: true, w: img.naturalWidth, h: img.naturalHeight, mime: blob.type || "" });
       };
       img.onerror = function () { finish({ ok: false, reason: "Decode failed for " + (blob.type || "unknown") + " data." }); };
       img.src = url;
@@ -4728,6 +4727,18 @@ var PLX = (function () {
     });
   }
   function mgsLoadImageEl(src) {
+    // Accept either a URL string or an already-loaded HTMLImageElement
+    // (the export pipeline passes the decoded element to avoid re-fetching).
+    if (src && typeof src === "object" && src.nodeType === 1 && src.tagName === "IMG") {
+      if (src.naturalWidth && src.naturalHeight) return Promise.resolve(src);
+      return new Promise(function (resolve) {
+        var done = false;
+        var finish = function (v) { if (!done) { done = true; resolve(v); } };
+        src.onload = function () { finish(src); };
+        src.onerror = function () { finish(null); };
+        setTimeout(function () { finish(src.naturalWidth ? src : null); }, 8000);
+      });
+    }
     return new Promise(function (resolve) {
       var img = new Image();
       var done = false;
@@ -4861,7 +4872,7 @@ var PLX = (function () {
       box.appendChild(h);
     });
     container.appendChild(stage);
-    container.appendChild(box);
+    stage.appendChild(box);
     mgsCropAnim = requestAnimationFrame(function () { mgsLayoutCrop(stage, box, handles, entry, opts); });
 
     mgsResetCropDrag();
@@ -4902,7 +4913,10 @@ var PLX = (function () {
     return { x: e.clientX, y: e.clientY };
   }
   function mgsLayoutCrop(stage, box, handles, entry, opts) {
-    var rect = stage.getBoundingClientRect();
+    // The stage starts at 0x0 (its children are absolutely positioned), so
+    // derive the available display area from the parent wrap instead.
+    var wrap = stage.parentElement;
+    var rect = (wrap && wrap.getBoundingClientRect) ? wrap.getBoundingClientRect() : stage.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     var dispW = rect.width, dispH = rect.height;
     var natW = entry.width, natH = entry.height;
@@ -4916,6 +4930,10 @@ var PLX = (function () {
       imgEl.style.width = dispImgW + "px";
       imgEl.style.height = dispImgH + "px";
     }
+    // Give the stage explicit dimensions so it is visible and measurable
+    // (absolutely-positioned children do not contribute to parent size).
+    stage.style.width = dispImgW + "px";
+    stage.style.height = dispImgH + "px";
     if (!box._init) {
       box._init = true;
       var bw = Math.round(dispImgW * 0.8), bh = Math.round(dispImgH * 0.8);

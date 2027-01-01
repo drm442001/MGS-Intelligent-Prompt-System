@@ -170,11 +170,80 @@ Three gaps found during the final audit were closed in the TB-12 MGS module
   **166/166 PASS** (tb12 98 + tb11 26 + shared-contract 23 + UP-17A 19).
   No test deleted, skipped, or weakened.
 
+### [1.0.2] — 2026-12-31 — 13 Chrome failure root-cause fixes + report generator fix
+
+Real Windows Chrome run (first execution): 7 passed, 13 unsuccessful
+(12 failed + 1 timed out). All 13 root causes fixed.
+
+### Fixed — Engine defects (3)
+
+- **Download pipeline (Tests 13–16, shared root cause):**
+  `mgsExportWebP` was called with an already-decoded `HTMLImageElement`, but
+  `mgsLoadImageEl(src)` did `new Image().src = <element>` → `onerror` →
+  `resolve(null)` → "Source image unavailable" → no blob → no download.
+  **Fix:** `mgsLoadImageEl` now accepts an `HTMLImageElement` directly
+  (detects `nodeType === 1 && tagName === "IMG"`, resolves with the element
+  if already loaded). This was the shared cause behind all WebP/ZIP download
+  timeouts (Tests 13, 14, 15, 16).
+- **Crop modal visibility + geometry (Tests 11–12):** `mgsLayoutCrop`
+  positioned the image and crop box absolutely but never set the stage's own
+  width/height — the stage collapsed to 0×0 (absolutely-positioned children
+  do not contribute to parent size), so Playwright saw it as hidden and the
+  crop never applied. **Fix:** (a) `mgsLayoutCrop` now derives the display
+  area from the parent wrap (`stage.parentElement.getBoundingClientRect()`)
+  and sets `stage.style.width/height` to the displayed image dimensions;
+  (b) the crop box is now a child of the stage (`stage.appendChild(box)`) so
+  `box.offsetLeft/Top` and `stage.getBoundingClientRect()` share one
+  coordinate system for correct `mgsComputeCropRect` math.
+- **`mgsDecode` object URL leak:** the MIME check created a throwaway
+  `URL.createObjectURL` (never revoked). **Fix:** reads `blob.type` directly.
+
+### Fixed — Test harness defects (5)
+
+- **Test 3 (Prompt branding identifier):** called
+  `app.resolveVariables(p.fields)` but `resolveVariables(p,…)` expects the
+  full prompt object (`p.raw.defaults`, `p.custom.vars`). **Fix:** call
+  `app.resolveVariables(p)`.
+- **Test 5 (Logo persistence):** IndexedDB `getAll()` returns an array of
+  `{key, blob}` records; the test indexed it as an object (`blob[key]`).
+  **Fix:** build a `byKey` map from the array before asserting.
+- **Test 8 (Canvas pixels):** `fixtureMeta("sample-logo")` looked for
+  `sample-logo.meta.json` but the generator writes
+  `sample-logo.png.meta.json`. **Fix:** `fixtureMeta` now tries both
+  `<file>.meta.json` and `<file>.png.meta.json`.
+- **Test 12 (Manual Crop):** looked for `.mgs-crop-handle-se` but handles
+  use class `.mgs-crop-h` with `data-dir="se"`. **Fix:** selector updated to
+  `.mgs-crop-h[data-dir="se"]`.
+- **Tests 17–20 (Settings/HTML export):** the settings and export buttons
+  live in `panel-publisher`, which is `hidden` unless its tab is active. The
+  tests clicked them while the image tab was active, so the click never
+  landed and the download wait timed out. **Fix:** each test now calls
+  `__PLX_APP.setTab("publisher")` before clicking.
+
+### Fixed — Reporting defect (1)
+
+- **`lib/report.js` (12 vs 13):** the summary counted only `status ===
+  "failed"`; the `timedOut` Factory Reset test was excluded from Failed.
+  **Fix:** `timedOut` is now included in Failed (7+12+1 → 13), with a
+  separate "— of which timed out" row and "TIMED OUT" label in the matrix —
+  no double-counting.
+
+### Added — harness quality improvements
+
+- `lib/helpers.js`: `openEngine` now captures console errors and failed
+  requests (exposed via `consoleErrors(page)` / `failedRequests(page)`) so
+  real browser-side JS problems surface in test output.
+
+### Engine
+
+- Size: 399,161 → **402,371 bytes**; SHA-256
+  `2b1dfac49411830d7d5f7a9f15fb6b9190c1d8e808f72f4740ce3e44fba80459`
+  (CRLF preserved, `node --check` clean).
+
 ### Status
 
-- **Milestone: PARTIAL** — implementation and automated verification
-  complete (166/166); F5/F6/F7 module gaps closed. Real Windows Chrome
-  verification remains PENDING. Real-browser launch is BLOCKED in the build
+- **Milestone: PARTIAL** — all 13 Chrome failure root causes fixed;
+  automated verification complete (166/166); real Windows Chrome regression
+  re-run PENDING on owner's PC. Real-browser launch is BLOCKED in the build
   sandbox (no Chrome binary; Playwright browser CDN unreachable) — the
-  reproducible Windows package is the delivery vehicle for the owner's
-  execution.
+  rebuilt FIXED ZIP is the delivery vehicle.

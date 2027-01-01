@@ -3,8 +3,8 @@
 **Task:** MGS Thumbnail Branding System v1.0 (F1–F10)
 **Branch:** `arena/3617d3bb-mgs-intelligent-prompt-system`
 **Frozen Engine:** `Prompt Library Engine v2.5.6 - Test.html`
-**Engine size:** 401,305 bytes (updated with F5/F6/F7 completion)
-**Engine SHA-256:** `c9696a39d221888a89951d81336f312504f5ed0aaeb81d32c74c7e7f23e2369d`
+**Engine size:** 402,371 bytes (13 Chrome failure root-cause fixes applied)
+**Engine SHA-256:** `2b1dfac49411830d7d5f7a9f15fb6b9190c1d8e808f72f4740ce3e44fba80459`
 **Baseline Engine (pre-TB-12):** 399,161 bytes, SHA-256 `505261e2abdfed189038aafd3803d80647a1f1e8644f72f53d49c796a7979488`
 **Report date:** 2026-12-31
 
@@ -61,8 +61,8 @@ was deleted, skipped, or weakened.
 | Check | Method | Result |
 | --- | --- | --- |
 | Filename | `Prompt Library Engine v2.5.6 - Test.html` | exact match |
-| Byte size | `stat` | 401,305 bytes |
-| SHA-256 | `sha256sum` | `c9696a39…3e2369d` — exactly 64 hex characters |
+| Byte size | `stat` | 402,371 bytes |
+| SHA-256 | `sha256sum` | `2b1dfac4…fba80459` — exactly 64 hex characters |
 | JS syntax | all inline `<script>` extracted → `node --check` | syntax OK (full script block) |
 | HTML structure | DOCTYPE / `</html>` / `</body>` present | OK |
 | Engine boot | jsdom `__PLX_APP` + PLX namespace | boots |

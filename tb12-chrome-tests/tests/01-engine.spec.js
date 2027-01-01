@@ -78,7 +78,7 @@ test.describe("TB-12 engine + branding", () => {
     const bodyText = await page.evaluate(() => {
       const app = window.__PLX_APP;
       const p = app.S.libs[0].prompts[0];
-      const body = app.resolveVariables ? app.resolveVariables(p.fields) : p.fields;
+      const body = app.resolveVariables ? app.resolveVariables(p) : p.fields;
       const pub = document.getElementById("panel-publisher");
       return {
         brandBlock: app.PLX.buildBrandBlock ? app.PLX.buildBrandBlock(app.S.brandProfile) : "",

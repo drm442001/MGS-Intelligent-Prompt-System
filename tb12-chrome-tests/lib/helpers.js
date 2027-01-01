@@ -17,8 +17,18 @@ function ensureDirs() {
   fs.mkdirSync(DL_DIR, { recursive: true });
 }
 
-/** Open the Engine and wait for boot (PLX app + DOM ready). */
+/** Open the Engine and wait for boot (PLX app + DOM ready).
+ *  Also captures console errors and failed requests so tests can surface
+ *  real browser-side JavaScript problems instead of hiding them. */
 async function openEngine(page) {
+  const consoleErrors = [];
+  const failedRequests = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") consoleErrors.push(msg.text());
+  });
+  page.on("requestfailed", (req) => {
+    failedRequests.push({ url: req.url(), failure: req.failure() && req.failure().errorText });
+  });
   await page.goto(ENGINE_URL, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(
     () => window.__PLX_APP && typeof window.__PLX_APP.PLX === "object",
@@ -27,7 +37,20 @@ async function openEngine(page) {
   );
   await page.waitForFunction(() => document.readyState === "complete", null, { timeout: 30_000 });
   await page.waitForTimeout(400); // let render hooks settle
+  // Expose captured errors for assertions / diagnostics.
+  page.__mgsConsoleErrors = consoleErrors;
+  page.__mgsFailedRequests = failedRequests;
   return page;
+}
+
+/** Return the console errors captured since openEngine(). */
+function consoleErrors(page) {
+  return page.__mgsConsoleErrors || [];
+}
+
+/** Return the failed requests captured since openEngine(). */
+function failedRequests(page) {
+  return page.__mgsFailedRequests || [];
 }
 
 /** Add the contract fixture library and select its first prompt. */
@@ -73,11 +96,20 @@ async function captureDownload(page, trigger, suggestedName) {
   return target;
 }
 
-/** Read the fixture PNG's known dominant/accent colors from the meta json. */
+/** Read the fixture PNG's known dominant/accent colors from the meta json.
+ *  Accepts either the base name ("sample-logo") or the full filename
+ *  ("sample-logo.png"); the generator writes <file>.meta.json. */
 function fixtureMeta(file) {
-  return JSON.parse(
-    fs.readFileSync(path.join(PKG_ROOT, "fixtures", file + ".meta.json"), "utf8")
-  );
+  const candidates = [
+    path.join(PKG_ROOT, "fixtures", file + ".meta.json"),
+    path.join(PKG_ROOT, "fixtures", file + ".png.meta.json")
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) {
+      return JSON.parse(fs.readFileSync(p, "utf8"));
+    }
+  }
+  throw new Error("fixture meta not found for: " + file + " (tried " + candidates.join(", ") + ")");
 }
 
 /** Convert [r,g,b] to a CSS color string. */
@@ -88,5 +120,5 @@ function rgb(c) {
 module.exports = {
   PKG_ROOT, ENGINE_FILE, ENGINE_URL, SHOT_DIR, DL_DIR,
   ensureDirs, openEngine, addFixtureLibrary, PLX, shot,
-  captureDownload, fixtureMeta, rgb
+  captureDownload, fixtureMeta, rgb, consoleErrors, failedRequests
 };

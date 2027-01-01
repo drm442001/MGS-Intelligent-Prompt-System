@@ -8,14 +8,14 @@ Release Acceptance
 **Report date:** 2026-12-31
 
 **Deliverable package:** `MGS-TB-12-Windows-Chrome-Test-Package-FIXED.zip`
-- Size: 138,708 bytes, 30 files
-- SHA-256: `6ff74543a800e5df1b8d3ae47153997154d44e0d9c3d0dc7352c554531f98d5e`
+- Size: 339,360 bytes, 32 files
+- SHA-256: `b31b58a646495ef51a57ad3fb79297d805c04426ef867b6d1c67a8bac53a4c28`
 - Download (raw):
   https://github.com/drm442001/MGS-Intelligent-Prompt-System/raw/arena/3617d3bb-mgs-intelligent-prompt-system/MGS-TB-12-Windows-Chrome-Test-Package-FIXED.zip
 
 **Target Engine:** `Prompt Library Engine v2.5.6 - Test.html`
-- 401,305 bytes
-- SHA-256: `c9696a39d221888a89951d81336f312504f5ed0aaeb81d32c74c7e7f23e2369d`
+- 402,371 bytes
+- SHA-256: `2b1dfac49411830d7d5f7a9f15fb6b9190c1d8e808f72f4740ce3e44fba80459`
 - Baseline (pre-TB-12): 399,161 bytes, SHA-256 `505261e2abdfed189038aafd3803d80647a1f1e8644f72f53d49c796a7979488`
 
 **Overall status: PARTIAL** — implementation and automated verification
