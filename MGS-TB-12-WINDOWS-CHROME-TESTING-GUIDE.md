@@ -6,8 +6,10 @@ Google Chrome, and produce the evidence that moves the milestone from
 **PARTIAL** to **COMPLETE**.
 
 **Test package location:** `tb12-chrome-tests/` (repository root)
+**Test package ZIP:** `MGS-TB-12-Windows-Chrome-Test-Package-FIXED.zip`
+**Package SHA-256:** `6ff74543a800e5df1b8d3ae47153997154d44e0d9c3d0dc7352c554531f98d5e`
 **Target Engine:** `Prompt Library Engine v2.5.6 - Test.html`
-**Engine SHA-256:** `505261e2abdfed189038aafd3803d80647a1f1e8644f72f53d49c796a7979488`
+**Engine SHA-256:** `c9696a39d221888a89951d81336f312504f5ed0aaeb81d32c74c7e7f23e2369d`
 
 > **Status:** All browser tests are **PENDING** until executed. The milestone
 > must not be marked complete until `test-output/TB12-CHROME-TEST-REPORT.md`
