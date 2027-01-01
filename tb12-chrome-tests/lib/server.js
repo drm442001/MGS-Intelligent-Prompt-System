@@ -12,7 +12,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-const ROOT = path.resolve(__dirname, "..", ".."); // repository root
+const ROOT = path.resolve(__dirname, ".."); // package root (self-contained: Engine HTML + fixtures live here)
 const PORT = Number(process.env.MGS_PORT || 8765);
 
 const MIME = {

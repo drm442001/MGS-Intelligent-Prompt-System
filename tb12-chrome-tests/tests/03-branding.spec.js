@@ -56,7 +56,7 @@ test.describe("TB-12 branding presets + canvas pixels", () => {
         const im = new Image();
         im.onload = () => resolve(im);
         im.onerror = () => resolve(null);
-        im.src = "/tb12-chrome-tests/fixtures/sample-logo.png";
+        im.src = "/fixtures/sample-logo.png";
       });
       if (!img) return { error: "logo image did not load" };
       const canvas = document.createElement("canvas");
@@ -109,7 +109,7 @@ test.describe("TB-12 branding presets + canvas pixels", () => {
           resolve([px[0], px[1], px[2]]);
         };
         im.onerror = () => resolve(null);
-        im.src = "/tb12-chrome-tests/fixtures/sample-logo.png";
+        im.src = "/fixtures/sample-logo.png";
       });
     });
     // magenta (233,30,99) blended at alpha 0.5 over white → (244,142,177) ± tolerance
@@ -144,7 +144,7 @@ test.describe("TB-12 branding presets + canvas pixels", () => {
           resolve(out);
         };
         im.onerror = () => resolve(null);
-        im.src = "/tb12-chrome-tests/fixtures/sample-logo.png";
+        im.src = "/fixtures/sample-logo.png";
       });
     });
     expect(positions).not.toBeNull();

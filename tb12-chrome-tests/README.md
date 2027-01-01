@@ -51,8 +51,12 @@ directory, CRC32, payload sizes).
 
 ## Package layout
 
+The package is **fully self-contained**: it includes the Engine itself, so no
+repository checkout or manual file placement is needed.
+
 ```
 tb12-chrome-tests/
+├── Prompt Library Engine v2.5.6 - Test.html   <-- THE ENGINE (self-contained)
 ├── SETUP.bat                one-time setup (deps + fixtures)
 ├── RUN-TESTS.bat            run all 20 scenarios + report
 ├── README.md                this file
@@ -68,7 +72,7 @@ tb12-chrome-tests/
 │   ├── alt-logo.png         240x90 emerald+orange logo (replace test)
 │   └── alt-logo.png.meta.json
 ├── lib/
-│   ├── server.js            zero-dep static server (http://127.0.0.1:8765)
+│   ├── server.js            zero-dep static server serving THIS folder
 │   ├── helpers.js           test helpers (boot, fixtures, screenshots)
 │   ├── zipInspect.js        pure-JS ZIP integrity verifier
 │   ├── report.js            results.json → Markdown report
