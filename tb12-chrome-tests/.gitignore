@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+
+# Test run artifacts (regenerated on every run)
+test-output/screenshots/
+test-output/downloads/
+test-output/results.json
+test-output/html-report/
+test-output/artifacts/
+
+# Keep the test-output directory itself in Git
+!test-output/.gitkeep

@@ -234,6 +234,118 @@
 #app.library-pending #statusline,#app.library-pending #notice,#app.library-pending #libbar,#app.library-pending .mgs-lib-layout,#app.library-pending .mgs-lib-foot{display:none !important}
 
 @media (prefers-reduced-motion:reduce){.mgs-lib-root *,.mgs-lib-root *::before,.mgs-lib-root *::after{transition:none;animation:none}}
+
+/* ==== MGS Thumbnail Branding System v1.0 — TB-12 F1–F10 UI ====
+/* =====================================================================
+ * MGS Thumbnail Branding System v1.0 — TB-12 F1–F10 UI styles
+ * ===================================================================== */
+.mgs-brand-section {
+  margin-top: 14px; padding: 14px; border: 1px solid #e5e0f5; border-radius: 10px;
+  background: #faf8ff;
+}
+.mgs-brand-heading {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+  color: #5b21b6; text-transform: uppercase; margin-bottom: 10px;
+}
+.mgs-logo-panel-sub { font-size: 12px; color: #6b7280; margin: 6px 0; }
+.mgs-logo-panel-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.mgs-logo-panel-head strong { color: #4c1d95; }
+.mgs-logo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.mgs-logo-btn {
+  appearance: none; border: 1px solid #c4b5fd; background: #fff; color: #4c1d95;
+  font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+}
+.mgs-logo-btn:hover { background: #ede9fe; }
+.mgs-logo-btn:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+.mgs-logo-btn-primary { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+.mgs-logo-btn-primary:hover { background: #6d28d9; }
+.mgs-logo-btn-danger { border-color: #fca5a5; color: #b91c1c; }
+.mgs-logo-btn-danger:hover { background: #fee2e2; }
+.mgs-logo-drop {
+  border: 2px dashed #a78bfa; border-radius: 10px; padding: 18px; text-align: center;
+  color: #6d28d9; font-size: 13px; font-weight: 600; cursor: pointer; background: #fff;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.mgs-logo-drop:hover, .mgs-logo-drop-active { background: #f3f0ff; border-color: #7c3aed; }
+.mgs-logo-drop:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+.mgs-logo-drop-hint { font-size: 11px; color: #9ca3af; margin-top: 4px; }
+.mgs-logo-current {
+  margin-top: 10px; padding: 10px; border: 1px solid #ddd6fe; border-radius: 8px; background: #fff;
+}
+.mgs-logo-current-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mgs-logo-current-actions { display: flex; gap: 6px; }
+.mgs-logo-empty { color: #6b7280; font-size: 12px; }
+.mgs-logo-pill {
+  display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: #ede9fe; color: #5b21b6;
+}
+.mgs-logo-list-label { font-size: 11px; font-weight: 700; color: #4c1d95; margin-top: 10px; }
+.mgs-logo-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.mgs-logo-list li {
+  display: flex; justify-content: space-between; gap: 8px; font-size: 11px;
+  background: #fff; border: 1px solid #e5e0f5; border-radius: 6px; padding: 4px 8px;
+}
+.mgs-logo-list-key { color: #6b7280; word-break: break-all; text-align: right; }
+.mgs-composite-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px; margin: 8px 0;
+}
+.mgs-composite-field { display: flex; flex-direction: column; gap: 4px; }
+.mgs-composite-field label { font-size: 12px; font-weight: 600; color: #374151; }
+.mgs-composite-field select, .mgs-composite-field input[type="range"] { width: 100%; }
+.mgs-composite-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mgs-warn {
+  margin-top: 8px; font-size: 12px; font-weight: 600; color: #b91c1c;
+  background: #fee2e2; border: 1px solid #fca5a5; padding: 6px 10px; border-radius: 8px;
+}
+.mgs-slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 10px 0; }
+.mgs-slot-card {
+  border: 1px solid #e5e0f5; border-radius: 10px; padding: 10px; background: #fff;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.mgs-slot-head { display: flex; justify-content: space-between; align-items: center; }
+.mgs-slot-title { font-size: 13px; font-weight: 700; color: #4c1d95; }
+.mgs-slot-status { font-size: 10px; font-weight: 700; color: #059669; background: #d1fae5; padding: 1px 8px; border-radius: 999px; }
+.mgs-slot-img { width: 100%; height: 120px; object-fit: contain; background: #f3f4f6; border-radius: 8px; }
+.mgs-slot-empty {
+  height: 120px; display: flex; align-items: center; justify-content: center; text-align: center;
+  border: 2px dashed #c4b5fd; border-radius: 8px; color: #6d28d9; font-size: 12px; font-weight: 600; cursor: pointer;
+  background: #faf8ff;
+}
+.mgs-slot-empty:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+.mgs-slot-meta { font-size: 11px; color: #6b7280; word-break: break-all; }
+.mgs-slot-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.mgs-crop-modal {
+  position: fixed; inset: 0; background: rgba(15, 17, 21, 0.72); display: none;
+  align-items: flex-start; justify-content: center; padding: 40px 16px; z-index: 9999; overflow: auto;
+}
+.mgs-crop-modal.mgs-crop-open { display: flex; }
+.mgs-crop-head {
+  width: 100%; max-width: 760px; display: flex; justify-content: space-between; align-items: center;
+  color: #fff; margin-bottom: 10px;
+}
+.mgs-crop-head strong { color: #ede9fe; }
+.mgs-crop-presets {
+  width: 100%; max-width: 760px; display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; margin-bottom: 10px; color: #e5e7eb; font-size: 12px;
+}
+.mgs-crop-stage-wrap {
+  width: 100%; max-width: 760px; min-height: 320px; background: #0f1115; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
+}
+.mgs-crop-preview-wrap { width: 100%; max-width: 760px; margin-top: 12px; }
+.mgs-crop-preview {
+  width: 200px; height: 200px; border: 1px solid #7c3aed; border-radius: 8px;
+  background-color: #1f2937; background-repeat: no-repeat; margin: 0 auto 8px;
+}
+.mgs-settings-panel .mgs-brand-section { background: #fff; }
+
+@media (max-width: 720px) {
+  .mgs-crop-modal { padding: 16px 8px; }
+  .mgs-slots-grid { grid-template-columns: 1fr; }
+}
+
+/* ==== end MGS TB-12 CSS ==== */
 </style>
 </head>
 <body style="margin:0;background:#0f1220">
@@ -4169,6 +4281,1789 @@ var PLX = (function () {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+/* ==== MGS Thumbnail Branding System v1.0 — TB-12 F1–F10 module ====
+/* =====================================================================
+ * MGS Thumbnail Branding System v1.0 — F1–F10 Implementation Module
+ * (TB-12; inserted into the Engine script block by the TB-12 build script)
+ *
+ * F1 Logo upload + persistence (IndexedDB blobs + localStorage metadata)
+ * F2 Canvas logo compositing (real pixels, size/opacity/position/margin)
+ * F3 Three thumbnail slots (before / after / thumbnail)
+ * F4 Image paste / browse / drag-drop for all thumbnail areas
+ * F5 Smart Crop + Manual Crop (CSS crop stage; Smart = fixed center crop)
+ * F6 Genuine WebP export (quality controls, MIME + decode verification)
+ * F7 Export All ⇒ single ZIP (Store method — real file payloads)
+ * F8 Settings JSON export / import / Factory Reset
+ * F9 Configured Engine HTML export (standalone)
+ * F10 helpers consumed by the Windows Chrome test package
+ * ===================================================================== */
+(function () {
+  "use strict";
+  var PLX = window.PLX;
+  if (!PLX) return;
+
+  /* ------------------------------------------------------------------ *
+   * Constants & limits
+   * ------------------------------------------------------------------ */
+  var MGS = {
+    TAG: "MGS Thumbnail Branding System v1.0",
+    LS_LOGOS: "mgs:plx:v25:logos",        // metadata map: { key: {key,mime,w,h,size,ts} }
+    IDB_NAME: "mgs-plx-logos",           // IndexedDB database for logo blobs
+    IDB_STORE: "logos",                  // object store (key = metadata key)
+    MAX_LOGO_BYTES: 12 * 1024 * 1024,    // 12 MB per logo
+    MAX_LOGO_PX: 3840,                   // max logo edge in px
+    LOGO_ASPECT_MIN: 0.2,                // logo aspect (w/h) sanity bounds
+    LOGO_ASPECT_MAX: 5,
+    LOGO_MAX_SIZE_PX: 720,               // max logo width on the thumbnail
+    LOGO_MIN_SIZE_PX: 48,
+    LOGO_DEFAULT_SIZE: 192,
+    LOGO_MIN_MARGIN: 0,
+    LOGO_MAX_MARGIN: 40,
+    LOGO_MIN_OPACITY: 0.05,
+    LOGO_MAX_OPACITY: 1,
+    MAX_IMAGE_BYTES: 20 * 1024 * 1024,   // 20 MB per thumbnail image
+    THUMB_MAX_PX: 2048,                  // max edge for working thumbnails
+    ZIP_STORE_MAGIC: "PK\x05\x06",       // End Of Central Directory signature
+    SETTINGS_SCHEMA: "mgs-thumbnail-branding/settings",
+    SETTINGS_VERSION: 1
+  };
+
+  // Working thumbnail max edge (local alias for the MGS constant).
+  var THUMB_MAX_PX = MGS.THUMB_MAX_PX;
+
+  // Logos: absolute anchor points; margin shifts the anchored side inward.
+  var LOGO_POSITIONS = ["tl", "tc", "tr", "ml", "mc", "mr", "bl", "bc", "br"];
+  var LOGO_POSITION_LABELS = {
+    tl: "Top-left", tc: "Top-center", tr: "Top-right",
+    ml: "Middle-left", mc: "Center", mr: "Middle-right",
+    bl: "Bottom-left", bc: "Bottom-center", br: "Bottom-right"
+  };
+
+  // F10: preset mapping (Smart Crop mode is the fixed center-crop rule).
+  var SMART_CROP_PRESETS = {
+    "smart-logo-clean": { name: "Smart · Logo Clean", mode: "smart", target: "logo",
+      ratio: null, fit: "cover", focus: "auto" },
+    "smart-balanced": { name: "Smart · Balanced", mode: "smart", target: "subject",
+      ratio: "1:1", fit: "cover", focus: "center" },
+    "smart-square-thumb": { name: "Smart · Square Thumb", mode: "smart", target: "subject",
+      ratio: "1:1", fit: "contain", focus: "center" }
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Small utilities
+   * ------------------------------------------------------------------ */
+  function mgsPos(v, d) { v = Number(v); return isFinite(v) ? v : (d || 0); }
+  function mgsClamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function mgsSafeObj(v) { try { return v || {}; } catch (e) { return {}; } }
+  function mgsTry(fn, d) { try { return fn(); } catch (e) { return d; } }
+  function mgsObjectURL(blob) {
+    return mgsTry(function () { return URL.createObjectURL(blob); }, null);
+  }
+  // Object URL when available; data-URL fallback for environments without it.
+  function mgsImageURL(file) {
+    var direct = mgsObjectURL(file);
+    if (direct) return Promise.resolve(direct);
+    return new Promise(function (resolve) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(mgsTry(function () { return fr.result; }, null)); };
+      fr.onerror = function () { resolve(null); };
+      fr.readAsDataURL(file);
+    });
+  }
+  function mgsExt(name) {
+    var m = String(name || "").toLowerCase().match(/(\.[a-z0-9]+)$/);
+    return m ? m[1] : "";
+  }
+  function mgsKey(libId, promptId) { return String(libId) + "::" + String(promptId); }
+  function mgsCurrentPrompt() {
+    try { if (typeof selectedPrompt === "function") return selectedPrompt(); } catch (e) { /* noop */ }
+    try { if (PLX.activePrompt) return PLX.activePrompt(); } catch (e) { /* noop */ }
+    return null;
+  }
+  function mgsNow() { return Date.now(); }
+  function mgsUid() {
+    return "lg" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  }
+  function mgsWarn(msg) { try { toast("MGS: " + msg, true); } catch (e) { /* noop */ } }
+
+  /* ------------------------------------------------------------------ *
+   * IndexedDB logo store (F1)
+   * ------------------------------------------------------------------ */
+  var MGS_DB = null, MGS_DB_OPENING = null;
+  function mgsOpenDB() {
+    if (MGS_DB) return Promise.resolve(MGS_DB);
+    if (MGS_DB_OPENING) return MGS_DB_OPENING;
+    MGS_DB_OPENING = new Promise(function (resolve) {
+      if (!window.indexedDB) { resolve(null); return; }
+      var req;
+      try { req = window.indexedDB.open(MGS.IDB_NAME, 1); }
+      catch (e) { resolve(null); return; }
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(MGS.IDB_STORE)) {
+          db.createObjectStore(MGS.IDB_STORE, { keyPath: "key" });
+        }
+      };
+      req.onsuccess = function () { MGS_DB = req.result; resolve(MGS_DB); };
+      req.onerror = function () { resolve(null); };
+      req.onblocked = function () { resolve(null); };
+    });
+    return MGS_DB_OPENING;
+  }
+  function mgsDBPut(key, blob) {
+    return mgsOpenDB().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (resolve) {
+        var tx = db.transaction(MGS.IDB_STORE, "readwrite");
+        tx.objectStore(MGS.IDB_STORE).put({ key: key, blob: blob });
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { resolve(false); };
+        tx.onabort = function () { resolve(false); };
+      });
+    });
+  }
+  function mgsDBGet(key) {
+    return mgsOpenDB().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        var tx = db.transaction(MGS.IDB_STORE, "readonly");
+        var req = tx.objectStore(MGS.IDB_STORE).get(key);
+        req.onsuccess = function () { resolve(req.result ? req.result.blob : null); };
+        req.onerror = function () { resolve(null); };
+      });
+    });
+  }
+  function mgsDBDel(key) {
+    return mgsOpenDB().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (resolve) {
+        var tx = db.transaction(MGS.IDB_STORE, "readwrite");
+        tx.objectStore(MGS.IDB_STORE).delete(key);
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { resolve(false); };
+        tx.onabort = function () { resolve(false); };
+      });
+    });
+  }
+  function mgsDBClear() {
+    return mgsOpenDB().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (resolve) {
+        var tx = db.transaction(MGS.IDB_STORE, "readwrite");
+        tx.objectStore(MGS.IDB_STORE).clear();
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { resolve(false); };
+        tx.onabort = function () { resolve(false); };
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Logo metadata (localStorage) + blob URL cache (F1)
+   * ------------------------------------------------------------------ */
+  function mgsLoadLogoMeta() {
+    var raw = mgsTry(function () { return LS.get(MGS.LS_LOGOS); }, null);
+    if (!raw) return {};
+    try { var o = JSON.parse(raw); return (o && typeof o === "object" && !Array.isArray(o)) ? o : {}; }
+    catch (e) { return {}; }
+  }
+  function mgsSaveLogoMeta(map) {
+    try { return LS.set(MGS.LS_LOGOS, JSON.stringify(map)); } catch (e) { return false; }
+  }
+  function mgsLogoEntry(key) {
+    return mgsLoadLogoMeta()[key] || null;
+  }
+  function mgsLogoList() {
+    var map = mgsLoadLogoMeta();
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+      return (b.ts || 0) - (a.ts || 0);
+    });
+  }
+  function mgsLogoBlobURL(key) {
+    if (mgsLogoURLs[key]) return mgsLogoURLs[key];
+    return mgsDBGet(key).then(function (blob) {
+      if (!blob) return null;
+      var url = mgsTry(function () { return URL.createObjectURL(blob); }, null);
+      if (!url) return null;
+      mgsLogoURLs[key] = url;
+      return url;
+    });
+  }
+  function mgsReleaseLogoURL(key) {
+    var url = mgsLogoURLs[key];
+    if (url) { mgsTry(function () { URL.revokeObjectURL(url); }, null); delete mgsLogoURLs[key]; }
+  }
+  var mgsLogoURLs = {};
+
+  /* ------------------------------------------------------------------ *
+   * Logo image validation + reading (F1)
+   * ------------------------------------------------------------------ */
+  function mgsValidateLogo(file) {
+    if (!file) return { ok: false, reason: "No file selected." };
+    if (!file.type || String(file.type).indexOf("image/") !== 0) {
+      return { ok: false, reason: "Logo must be an image file (PNG, JPG, WebP, GIF)." };
+    }
+    var ext = mgsExt(file.name);
+    if ([".png", ".jpg", ".jpeg", ".webp", ".gif"].indexOf(ext) < 0) {
+      return { ok: false, reason: "Unsupported logo extension " + (ext || "(none)") + "." };
+    }
+    if (file.size > MGS.MAX_LOGO_BYTES) {
+      return { ok: false, reason: "Logo is " + (file.size / 1048576).toFixed(1) + " MB; maximum is " +
+        (MGS.MAX_LOGO_BYTES / 1048576) + " MB." };
+    }
+    return { ok: true };
+  }
+  function mgsReadLogoDims(file) {
+    return mgsImageURL(file).then(function (url) {
+      if (!url) return { ok: false, reason: "Object URL creation is unavailable in this browser." };
+      return new Promise(function (resolve) {
+        var img = new Image();
+        var done = false;
+        var finish = function (v) { if (!done) { done = true; resolve(v); } };
+        img.onload = function () {
+          finish({ ok: true, w: img.naturalWidth, h: img.naturalHeight });
+        };
+        img.onerror = function () { finish({ ok: false, reason: "The file could not be decoded as an image." }); };
+        img.src = url;
+        setTimeout(function () { finish({ ok: false, reason: "The image load timed out." }); }, 8000);
+        setTimeout(function () { mgsTry(function () { URL.revokeObjectURL(url); }, null); }, 9000);
+      });
+    });
+  }
+  function mgsStoreLogoFile(libId, promptId, file) {
+    var v = mgsValidateLogo(file);
+    if (!v.ok) return Promise.resolve({ ok: false, reason: v.reason });
+    return mgsReadLogoDims(file).then(function (d) {
+      if (!d.ok) return { ok: false, reason: d.reason };
+      if (!d.w || !d.h || d.w > MGS.MAX_LOGO_PX || d.h > MGS.MAX_LOGO_PX) {
+        return { ok: false, reason: "Logo must be at most " + MGS.MAX_LOGO_PX + "px per side (got " +
+          d.w + "×" + d.h + ")." };
+      }
+      var aspect = d.w / d.h;
+      if (aspect < MGS.LOGO_ASPECT_MIN || aspect > MGS.LOGO_ASPECT_MAX) {
+        return { ok: false, reason: "Logo aspect ratio " + aspect.toFixed(2) + " is outside the supported range." };
+      }
+      var key = mgsKey(libId, promptId);
+      var meta = { key: key, mime: file.type, w: d.w, h: d.h, size: file.size, ts: mgsNow() };
+      return mgsDBPut(key, file).then(function (stored) {
+        if (!stored) return { ok: false, reason: "Logo storage failed (IndexedDB unavailable). Try another browser." };
+        var map = mgsLoadLogoMeta();
+        map[key] = meta;
+        mgsSaveLogoMeta(map);
+        if (S.mgsLogoPreviewKey !== key) mgsReleaseLogoURL(S.mgsLogoPreviewKey);
+        S.mgsLogoPreviewKey = key;
+        mgsRenderLogoPanel();
+        return { ok: true, meta: meta };
+      });
+    });
+  }
+  function mgsDeleteLogo(libId, promptId) {
+    var key = mgsKey(libId, promptId);
+    mgsReleaseLogoURL(key);
+    var map = mgsLoadLogoMeta();
+    var had = !!map[key];
+    delete map[key];
+    mgsSaveLogoMeta(map);
+    return mgsDBDel(key).then(function () {
+      if (S.mgsLogoPreviewKey === key) S.mgsLogoPreviewKey = null;
+      if (S.mgsLogoCropperKey === key) S.mgsLogoCropperKey = null;
+      mgsRenderLogoPanel();
+      return had;
+    });
+  }
+  function mgsLogoURLFor(libId, promptId) {
+    return mgsLogoBlobURL(mgsKey(libId, promptId));
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Logo crop state (F5 — manual crop of the logo source image)
+   * ------------------------------------------------------------------ */
+  var mgsCropDrag = null; // { mode: 'x'|'y'|'move', startX, startY, start }
+  var mgsCropAnim = null;
+  function mgsResetCropDrag() {
+    if (mgsCropDrag) mgsTry(function () { window.removeEventListener("mousemove", mgsCropDrag.mv); }, null);
+    if (mgsCropDrag) mgsTry(function () { window.removeEventListener("mouseup", mgsCropDrag.up); }, null);
+    if (mgsCropDrag) mgsTry(function () { window.removeEventListener("touchmove", mgsCropDrag.tm); }, null);
+    if (mgsCropDrag) mgsTry(function () { window.removeEventListener("touchend", mgsCropDrag.te); }, null);
+    mgsCropDrag = null;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Composite math (F2) — pure functions, unit-testable
+   * ------------------------------------------------------------------ */
+  function mgsTargetSize(sourceW, sourceH, maxEdge) {
+    maxEdge = Math.max(1, mgsPos(maxEdge, THUMB_MAX_PX));
+    var w = mgsPos(sourceW, maxEdge), h = mgsPos(sourceH, maxEdge);
+    if (!w || !h) return { w: maxEdge, h: maxEdge };
+    var scale = Math.min(1, maxEdge / Math.max(w, h));
+    w = Math.round(w * scale); h = Math.round(h * scale);
+    if (w < 1) w = 1;
+    if (h < 1) h = 1;
+    return { w: w, h: h };
+  }
+  function mgsLayoutRect(outW, outH, logoW, logoH, pos, margin) {
+    margin = mgsClamp(mgsPos(margin, 0), 0, MGS.LOGO_MAX_MARGIN);
+    var availW = Math.max(1, outW - 2 * margin);
+    var availH = Math.max(1, outH - 2 * margin);
+    var lw = Math.min(logoW, availW), lh = Math.min(logoH, availH);
+    var left, top;
+    if (pos.indexOf("l") >= 0) left = margin;
+    else if (pos.indexOf("r") >= 0) left = Math.max(margin, outW - margin - lw);
+    else left = Math.max(margin, (outW - lw) / 2);
+    if (pos.charAt(0) === "t") top = margin;
+    else if (pos.charAt(0) === "b") top = Math.max(margin, outH - margin - lh);
+    else top = Math.max(margin, (outH - lh) / 2);
+    return { left: left, top: top, w: lw, h: lh };
+  }
+  function mgsCompositeDraw(ctx, opts) {
+    var cw = mgsPos(opts.canvasW), ch = mgsPos(opts.canvasH);
+    if (!cw || !ch) return false;
+    ctx.globalAlpha = mgsClamp(mgsPos(opts.opacity, 1), MGS.LOGO_MIN_OPACITY, MGS.LOGO_MAX_OPACITY);
+    var r = mgsLayoutRect(cw, ch, mgsPos(opts.logoW), mgsPos(opts.logoH), opts.position || "br",
+      mgsPos(opts.margin, 0));
+    try { ctx.drawImage(opts.logo, r.left, r.top, r.w, r.h); }
+    catch (e) { return false; }
+    return true;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * WebP export (F6)
+   * ------------------------------------------------------------------ */
+  function mgsWebPSupport() {
+    try {
+      var c = document.createElement("canvas");
+      c.width = 2; c.height = 2;
+      return mgsTry(function () { return c.toDataURL("image/webp").indexOf("data:image/webp") === 0; }, false);
+    } catch (e) { return false; }
+  }
+  function mgsEncodeCanvas(canvas, quality) {
+    return new Promise(function (resolve) {
+      if (typeof canvas.toBlob === "function") {
+        canvas.toBlob(function (blob) {
+          if (!blob) return resolve({ ok: false, reason: "Canvas encoding failed." });
+          if (blob.type && blob.type.indexOf("webp") >= 0) return resolve({ ok: true, blob: blob, mime: blob.type });
+          resolve({ ok: false, reason: "Canvas produced " + blob.type + " instead of image/webp." });
+        }, "image/webp", mgsPos(quality, 0.92));
+        return;
+      }
+      resolve({ ok: false, reason: "Canvas.toBlob is unavailable in this browser." });
+    });
+  }
+  function mgsVerifyWebP(blob) {
+    return mgsDecode(blob, "image/webp").then(function (r) {
+      if (!r.ok) return { ok: false, reason: r.reason };
+      if (r.mime !== "image/webp") return { ok: false, reason: "Decoded MIME " + r.mime + " is not image/webp." };
+      return { ok: true, w: r.w, h: r.h, mime: r.mime };
+    });
+  }
+  function mgsDecode(blob, expectMime) {
+    return new Promise(function (resolve) {
+      var url = mgsTry(function () { return URL.createObjectURL(blob); }, null);
+      if (!url) return resolve({ ok: false, reason: "Blob URL creation failed." });
+      var img = new Image();
+      var done = false;
+      var finish = function (r) { if (!done) { done = true; mgsTry(function () { URL.revokeObjectURL(url); }, null); resolve(r); } };
+      img.onload = function () {
+        finish({ ok: true, w: img.naturalWidth, h: img.naturalHeight,
+          mime: mgsTry(function () { return URL.createObjectURL(new Blob([blob], { type: blob.type })); }, "") && blob.type });
+      };
+      img.onerror = function () { finish({ ok: false, reason: "Decode failed for " + (blob.type || "unknown") + " data." }); };
+      img.src = url;
+    });
+  }
+  function mgsExportWebP(source, opts) {
+    opts = mgsSafeObj(opts);
+    return mgsLoadImageEl(source).then(function (img) {
+      if (!img) return { ok: false, reason: "Source image unavailable." };
+      var target = mgsTargetSize(img.naturalWidth || img.width, img.naturalHeight || img.height,
+        mgsPos(opts.maxEdge, THUMB_MAX_PX));
+      var canvas = mgsTry(function () { var c = document.createElement("canvas"); c.width = target.w; c.height = target.h; return c; }, null);
+      if (!canvas) return { ok: false, reason: "Canvas is unavailable in this browser." };
+      var ctx = canvas.getContext && canvas.getContext("2d");
+      if (!ctx) return { ok: false, reason: "2D canvas context is unavailable." };
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      if (opts.composite && img.mgsLogoEl) {
+        if (!mgsCompositeDraw(ctx, { canvasW: canvas.width, canvasH: canvas.height,
+          logoW: img.mgsLogoEl.naturalWidth, logoH: img.mgsLogoEl.naturalHeight,
+          opacity: opts.composite.opacity, position: opts.composite.position,
+          margin: opts.composite.margin, logo: img.mgsLogoEl })) {
+          return { ok: false, reason: "Logo compositing failed; export aborted (no silent unbranded export)." };
+        }
+      }
+      return mgsEncodeCanvas(canvas, opts.quality).then(function (enc) {
+        if (!enc.ok) return enc;
+        return mgsVerifyWebP(enc.blob).then(function (v) {
+          if (!v.ok) return { ok: false, reason: v.reason };
+          return { ok: true, blob: enc.blob, width: v.w, height: v.h, mime: v.mime };
+        });
+      });
+    });
+  }
+  function mgsLoadImageEl(src) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      var done = false;
+      var finish = function (v) { if (!done) { done = true; resolve(v); } };
+      img.onload = function () { finish(img); };
+      img.onerror = function () { finish(null); };
+      img.src = src;
+      setTimeout(function () { finish(null); }, 8000);
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Thumbnail slots (F3)
+   * ------------------------------------------------------------------ */
+  function mgsSlots() { return ["before", "after", "thumb"]; }
+  function mgsSlotLabel(s) {
+    return s === "before" ? "Before" : (s === "after" ? "After" : "Thumbnail");
+  }
+  function mgsAssignThumb(p, slot, file) {
+    var v = mgsValidateImage(file);
+    if (!v.ok) return Promise.resolve({ ok: false, reason: v.reason });
+    return mgsReadImageDims(file).then(function (d) {
+      if (!d.ok) return { ok: false, reason: d.reason };
+      var prev = p.thumbs ? p.thumbs[slot] : null;
+      if (prev && prev.url) mgsRevokeThumbURL(prev);
+      return mgsImageURL(file).then(function (url) {
+        if (!url) return { ok: false, reason: "Could not create a preview for this image." };
+        var entry = {
+          fileName: file.name || "image", mime: file.type, size: file.size,
+          width: d.w, height: d.h, ts: mgsNow(), url: url
+        };
+        if (!p.thumbs) p.thumbs = {};
+        p.thumbs[slot] = entry;
+        if (S.tab === "image") renderImageTab();
+        mgsApplyCropToEntry(p, slot);
+        return { ok: true };
+      });
+    });
+  }
+  function mgsAssignThumbDataURL(p, slot, dataURL, mime, name) {
+    return mgsDataURLToBlob(dataURL, mime).then(function (blob) {
+      var file = new File([blob], name || "crop.png", { type: blob.type || mime || "image/png" });
+      return mgsAssignThumb(p, slot, file);
+    });
+  }
+  function mgsRevokeThumbURL(entry) {
+    if (entry && entry.url) mgsTry(function () { URL.revokeObjectURL(entry.url); }, null);
+  }
+  function mgsValidateImage(file) {
+    if (!file) return { ok: false, reason: "No image selected." };
+    if (!file.type || String(file.type).indexOf("image/") !== 0) {
+      return { ok: false, reason: "File is not a recognized image." };
+    }
+    if (file.size > MGS.MAX_IMAGE_BYTES) {
+      return { ok: false, reason: "Image is " + (file.size / 1048576).toFixed(1) + " MB; maximum is " +
+        (MGS.MAX_IMAGE_BYTES / 1048576) + " MB." };
+    }
+    return { ok: true };
+  }
+  function mgsReadImageDims(file) {
+    return mgsImageURL(file).then(function (url) {
+      if (!url) return { ok: false, reason: "Object URL creation is unavailable in this browser." };
+      return new Promise(function (resolve) {
+        var img = new Image();
+        var done2 = false;
+        var finish2 = function (v) { if (!done2) { done2 = true; resolve(v); } };
+        img.onload = function () {
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h || w > 6000 || h > 6000) {
+            finish2({ ok: false, reason: "Image dimensions are not supported (" + w + "×" + h + ")." });
+            return;
+          }
+          finish2({ ok: true, w: w, h: h });
+        };
+        img.onerror = function () { finish2({ ok: false, reason: "The image could not be decoded." }); };
+        img.src = url;
+        setTimeout(function () { finish2({ ok: false, reason: "The image load timed out." }); }, 8000);
+        setTimeout(function () { mgsTry(function () { URL.revokeObjectURL(url); }, null); }, 9000);
+      });
+    });
+  }
+  function mgsDataURLToBlob(dataURL, mime) {
+    return new Promise(function (resolve) {
+      var parts = String(dataURL || "").split(",");
+      if (parts.length < 2 || typeof atob !== "function") return resolve(null);
+      var b64 = parts[1];
+      var bin;
+      try { bin = atob(b64); } catch (e) { return resolve(null); }
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      resolve(new Blob([arr], { type: mime || "image/png" }));
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Crop stage (F5)
+   * ------------------------------------------------------------------ */
+  function mgsCropStage(container, entry, opts) {
+    mgsTry(function () { container.innerHTML = ""; }, null);
+    var stage = document.createElement("div");
+    stage.className = "mgs-crop-stage";
+    stage.style.position = "relative";
+    stage.style.overflow = "hidden";
+    stage.style.touchAction = "none";
+    stage.style.background = "#0f1115";
+    stage.style.userSelect = "none";
+    var img = document.createElement("img");
+    img.className = "mgs-crop-img";
+    img.src = entry.url;
+    img.alt = "Crop preview";
+    img.draggable = false;
+    stage.appendChild(img);
+    var box = document.createElement("div");
+    box.className = "mgs-crop-box";
+    box.style.position = "absolute";
+    box.style.border = "1px solid #7c3aed";
+    box.style.boxShadow = "0 0 0 9999px rgba(0,0,0,0.55)";
+    box.style.cursor = "move";
+    var handles = {};
+    ["nw", "n", "ne", "e", "se", "s", "sw", "w"].forEach(function (dir) {
+      var h = document.createElement("div");
+      h.className = "mgs-crop-h";
+      h.dataset.dir = dir;
+      h.style.position = "absolute";
+      h.style.width = "14px";
+      h.style.height = "14px";
+      h.style.background = "#fff";
+      h.style.border = "1px solid #7c3aed";
+      h.style.borderRadius = "2px";
+      handles[dir] = h;
+      box.appendChild(h);
+    });
+    container.appendChild(stage);
+    container.appendChild(box);
+    mgsCropAnim = requestAnimationFrame(function () { mgsLayoutCrop(stage, box, handles, entry, opts); });
+
+    mgsResetCropDrag();
+    var onMove = function (e) {
+      e.preventDefault();
+      var p = mgsPointer(e);
+      var dx = p.x - mgsCropDrag.sx, dy = p.y - mgsCropDrag.sy;
+      mgsApplyCropDrag(box, handles, stage, mgsCropDrag.mode, dx, dy, entry, opts);
+    };
+    var onUp = function () { mgsResetCropDrag(); };
+    var onTouch = function (e) {
+      e.preventDefault();
+      var t = e.touches && e.touches[0];
+      if (!t) return;
+      var p = { x: t.clientX, y: t.clientY };
+      var dx = p.x - mgsCropDrag.sx, dy = p.y - mgsCropDrag.sy;
+      mgsApplyCropDrag(box, handles, stage, mgsCropDrag.mode, dx, dy, entry, opts);
+    };
+    stage.addEventListener("mousedown", function (e) {
+      var dir = e.target && e.target.dataset ? e.target.dataset.dir : null;
+      if (dir) mgsCropDrag = { mode: dir, sx: e.clientX, sy: e.clientY };
+      else mgsCropDrag = { mode: "move", sx: e.clientX, sy: e.clientY };
+      mgsTry(function () { window.addEventListener("mousemove", onMove); }, null);
+      mgsTry(function () { window.addEventListener("mouseup", onUp); }, null);
+      e.preventDefault();
+    });
+    stage.addEventListener("touchstart", function (e) {
+      var dir = e.target && e.target.dataset ? e.target.dataset.dir : null;
+      mgsCropDrag = { mode: dir || "move", sx: e.touches[0].clientX, sy: e.touches[0].clientY };
+      mgsTry(function () { window.addEventListener("touchmove", onTouch, { passive: false }); }, null);
+      mgsTry(function () { window.addEventListener("touchend", onUp); }, null);
+      e.preventDefault();
+    }, { passive: false });
+    return stage;
+  }
+  function mgsPointer(e) {
+    if (e.touches && e.touches[0]) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    return { x: e.clientX, y: e.clientY };
+  }
+  function mgsLayoutCrop(stage, box, handles, entry, opts) {
+    var rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var dispW = rect.width, dispH = rect.height;
+    var natW = entry.width, natH = entry.height;
+    var scale = Math.min(dispW / natW, dispH / natH);
+    var dispImgW = natW * scale, dispImgH = natH * scale;
+    imgEl = stage.querySelector(".mgs-crop-img");
+    if (imgEl) {
+      imgEl.style.position = "absolute";
+      imgEl.style.left = ((dispW - dispImgW) / 2) + "px";
+      imgEl.style.top = ((dispH - dispImgH) / 2) + "px";
+      imgEl.style.width = dispImgW + "px";
+      imgEl.style.height = dispImgH + "px";
+    }
+    if (!box._init) {
+      box._init = true;
+      var bw = Math.round(dispImgW * 0.8), bh = Math.round(dispImgH * 0.8);
+      box.style.left = Math.round((dispW - bw) / 2) + "px";
+      box.style.top = Math.round((dispH - bh) / 2) + "px";
+      box.style.width = bw + "px";
+      box.style.height = bh + "px";
+    }
+    mgsPlaceHandles(box, handles);
+  }
+  var imgEl = null;
+  function mgsPlaceHandles(box, handles) {
+    var w = box.offsetWidth, h = box.offsetHeight;
+    Object.keys(handles).forEach(function (dir) {
+      var el = handles[dir], x = 0, y = 0;
+      if (dir.indexOf("w") >= 0) x = 0; else if (dir.indexOf("e") >= 0) x = w - 14; else x = w / 2 - 7;
+      if (dir.indexOf("n") >= 0) y = 0; else if (dir.indexOf("s") >= 0) y = h - 14; else y = h / 2 - 7;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+    });
+  }
+  function mgsApplyCropDrag(box, handles, stage, mode, dx, dy, entry, opts) {
+    var rect = stage.getBoundingClientRect();
+    var bx = mgsPos(box.offsetLeft), by = mgsPos(box.offsetTop);
+    var bw = mgsPos(box.offsetWidth), bh = mgsPos(box.offsetHeight);
+    var minW = 40, minH = 40;
+    if (mode === "move") {
+      bx = mgsClamp(bx + dx, 0, Math.max(0, rect.width - bw));
+      by = mgsClamp(by + dy, 0, Math.max(0, rect.height - bh));
+    } else {
+      if (mode.indexOf("w") >= 0) bw = mgsClamp(bw - dx, minW, bx + bw);
+      if (mode.indexOf("e") >= 0) bw = mgsClamp(bw + dx, minW, rect.width - bx);
+      if (mode.indexOf("n") >= 0) bh = mgsClamp(bh - dy, minH, by + bh);
+      if (mode.indexOf("s") >= 0) bh = mgsClamp(bh + dy, minH, rect.height - by);
+      if (mode.indexOf("w") >= 0) bx = bx + (mgsPos(box.offsetWidth) - bw);
+      if (mode.indexOf("n") >= 0) by = by + (mgsPos(box.offsetHeight) - bh);
+    }
+    box.style.left = bx + "px";
+    box.style.top = by + "px";
+    box.style.width = bw + "px";
+    box.style.height = bh + "px";
+    mgsPlaceHandles(box, handles);
+    if (mgsCropPreviewEl) mgsRenderCropPreview(mgsCropPreviewEl, box, stage, entry, opts);
+  }
+  var mgsCropPreviewEl = null;
+  function mgsRenderCropPreview(host, box, stage, entry, opts) {
+    var rect = stage.getBoundingClientRect();
+    var scale = Math.min(rect.width / entry.width, rect.height / entry.height);
+    var x = Math.round(box.offsetLeft / scale), y = Math.round(box.offsetTop / scale);
+    var w = Math.round(box.offsetWidth / scale), h = Math.round(box.offsetHeight / scale);
+    if (w < 1 || h < 1) return;
+    host.style.backgroundPosition = (-x) + "px " + (-y) + "px";
+    host.style.backgroundSize = entry.width + "px " + entry.height + "px";
+  }
+  // Compute the crop rectangle (natural image pixels) from the crop box.
+  function mgsComputeCropRect(entry, box, stage) {
+    var rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height || !entry || !entry.width) return null;
+    var scale = Math.min(rect.width / entry.width, rect.height / entry.height);
+    return {
+      x: Math.round(Math.max(0, box.offsetLeft) / scale),
+      y: Math.round(Math.max(0, box.offsetTop) / scale),
+      w: Math.round(Math.min(entry.width, box.offsetWidth / scale)),
+      h: Math.round(Math.min(entry.height, box.offsetHeight / scale))
+    };
+  }
+  function mgsApplyCropToEntry(p, slot) {
+    if (!p.thumbs || !p.thumbs[slot] || !p.thumbs[slot].cropRect) return;
+    var entry = p.thumbs[slot];
+    var img = mgsTry(function () { return mgsLoadImageElSync(entry.url); }, null);
+    if (!img) return;
+    var cr = entry.cropRect;
+    var maxEdge = THUMB_MAX_PX;
+    var tw = mgsClamp(cr.w, 1, maxEdge), th = mgsClamp(cr.h, 1, maxEdge);
+    var canvas = mgsTry(function () { var c = document.createElement("canvas"); c.width = tw; c.height = th; return c; }, null);
+    if (!canvas) return;
+    var ctx = canvas.getContext && canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, tw, th);
+    try { ctx.drawImage(img, cr.x, cr.y, cr.w, cr.h, 0, 0, tw, th); }
+    catch (e) { return; }
+    mgsTry(function () { canvas.toBlob(function (blob) {
+      if (!blob) return;
+      var url = mgsTry(function () { return URL.createObjectURL(blob); }, null);
+      if (!url) return;
+      var old = entry.url;
+      entry.url = url;
+      entry.cropped = true;
+      entry.width = tw; entry.height = th;
+      mgsTry(function () { URL.revokeObjectURL(old); }, null);
+      if (S.tab === "image") renderImageTab();
+    }, "image/png"); }, null);
+  }
+  function mgsLoadImageElSync(url) {
+    var img = new Image();
+    img.src = url;
+    return img; // naturalWidth available after load; used only where decode exists
+  }
+  // Smart Crop: fixed center crop (rule-based; no AI subject detection).
+  function mgsSmartCropRect(entry, ratio) {
+    var w = mgsPos(entry.width), h = mgsPos(entry.height);
+    if (!w || !h) return { x: 0, y: 0, w: w, h: h };
+    if (ratio) {
+      var parts = String(ratio).split(":");
+      var rw = mgsPos(parts[0], 1), rh = mgsPos(parts[1], 1);
+      if (rh > 0 && rw > 0) {
+        var nh = Math.round(w * rh / rw);
+        if (nh > 0 && nh <= h) return { x: 0, y: Math.round((h - nh) / 2), w: w, h: nh };
+        var nw = Math.round(h * rw / rh);
+        if (nw > 0 && nw <= w) return { x: Math.round((w - nw) / 2), y: 0, w: nw, h: h };
+      }
+    }
+    var side = Math.min(w, h);
+    return { x: Math.round((w - side) / 2), y: Math.round((h - side) / 2), w: side, h: side };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * ZIP writer — Store method, real file payloads (F7)
+   * ------------------------------------------------------------------ */
+  function mgsUTF8(str) {
+    if (typeof TextEncoder !== "undefined") {
+      try { return new TextEncoder().encode(str); } catch (e) { /* fall through */ }
+    }
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return new Uint8Array(out);
+  }
+  // Byte-array builder (concat does NOT spread Uint8Array — use set()).
+  function mgsZipBytes(arrays) {
+    var total = 0, i;
+    for (i = 0; i < arrays.length; i++) total += arrays[i].length;
+    var out = new Uint8Array(total);
+    var off = 0;
+    for (i = 0; i < arrays.length; i++) { out.set(arrays[i], off); off += arrays[i].length; }
+    return out;
+  }
+  function mgsZip(files) {
+    return new Promise(function (resolve) {
+      var chunks = [], central = [], offset = 0;
+      var entries = files.map(function (f) {
+        var nameBytes = mgsUTF8(String(f.name || "file"));
+        var blob = f.data instanceof Blob ? f.data : new Blob([f.data], { type: f.type || "application/octet-stream" });
+        return { nameBytes: nameBytes, blob: blob, type: f.type };
+      });
+      var pending = entries.length;
+      if (!pending) { resolve(null); return; }
+      var finished = 0;
+      entries.forEach(function (e) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var arr = new Uint8Array(reader.result);
+          var crc = mgsCrc32(arr);
+          var local = mgsZipLocal(e.nameBytes, arr, crc);
+          chunks.push(local);
+          central.push(mgsZipCentral(e.nameBytes, arr, crc, offset));
+          offset += local.length;
+          finished++;
+          if (finished === pending) finishZip();
+        };
+        reader.onerror = function () { finished++; if (finished === pending) finishZip(); };
+        reader.readAsArrayBuffer(e.blob);
+      });
+      function finishZip() {
+        var all = mgsZipBytes(chunks.concat([mgsZipBytes(central), mgsZipEOCD(mgsZipBytes(central).length, entries.length, offset)]));
+        resolve(new Blob([all], { type: "application/zip" }));
+      }
+    });
+  }
+  function mgsZipLocal(name, data, crc) {
+    var head = mgsZipBytes([
+      new Uint8Array([0x50, 0x4b, 0x03, 0x04]),
+      mgsZipU16(20), mgsZipU16(0), mgsZipU16(0), mgsZipU16(0), mgsZipU16(0),
+      mgsZipU32(crc), mgsZipU32(data.length), mgsZipU32(data.length),
+      mgsZipU16(name.length), mgsZipU16(0)
+    ]);
+    return mgsZipBytes([head, name, data]);
+  }
+  function mgsZipCentral(name, data, crc, localOffset) {
+    var head = mgsZipBytes([
+      new Uint8Array([0x50, 0x4b, 0x01, 0x02]),
+      mgsZipU16(20), mgsZipU16(20), mgsZipU16(0), mgsZipU16(0),
+      mgsZipU16(0), mgsZipU16(0),
+      mgsZipU32(crc), mgsZipU32(data.length), mgsZipU32(data.length),
+      mgsZipU16(name.length), mgsZipU16(0),
+      mgsZipU16(0), mgsZipU16(0), mgsZipU16(0), mgsZipU32(0),
+      mgsZipU32(localOffset)
+    ]);
+    return mgsZipBytes([head, name]);
+  }
+  function mgsZipEOCD(cenSize, count, offset) {
+    return mgsZipBytes([
+      new Uint8Array([0x50, 0x4b, 0x05, 0x06]),
+      mgsZipU16(0), mgsZipU16(0),
+      mgsZipU16(count), mgsZipU16(count),
+      mgsZipU32(cenSize), mgsZipU32(offset),
+      mgsZipU16(0)
+    ]);
+  }
+  function mgsZipU16(v) { return new Uint8Array([v & 255, (v >>> 8) & 255]); }
+  function mgsZipU32(v) { return new Uint8Array([v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]); }
+  var CRC_TABLE = null;
+  function mgsCrc32Table() {
+    if (CRC_TABLE) return CRC_TABLE;
+    var t = [];
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    CRC_TABLE = t;
+    return t;
+  }
+  function mgsCrc32(arr) {
+    var t = mgsCrc32Table();
+    var c = 0xffffffff;
+    for (var i = 0; i < arr.length; i++) c = t[(c ^ arr[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Settings (F8)
+   * ------------------------------------------------------------------ */
+  function mgsDefaultSettings() {
+    return {
+      schema: MGS.SETTINGS_SCHEMA,
+      version: MGS.SETTINGS_VERSION,
+      exportedAt: null,
+      branding: { on: true, name: "", tagline: "", badge: "" },
+      logos: {},
+      slots: { before: true, after: true, thumb: true },
+      composite: { size: MGS.LOGO_DEFAULT_SIZE, opacity: 0.95, position: "br", margin: 12 },
+      webp: { quality: 0.92, maxEdge: THUMB_MAX_PX },
+      crop: { smartPreset: "smart-balanced" },
+      timestamp: mgsNow()
+    };
+  }
+  function mgsSanitizeSettings(o) {
+    var d = mgsDefaultSettings();
+    o = mgsSafeObj(o);
+    var b = mgsSafeObj(o.branding);
+    d.branding = { on: !!b.on, name: String(b.name || "").slice(0, 60), tagline: String(b.tagline || "").slice(0, 80), badge: String(b.badge || "").slice(0, 24) };
+    var logos = mgsSafeObj(o.logos);
+    d.logos = {};
+    Object.keys(logos).forEach(function (k) {
+      var e = mgsSafeObj(logos[k]);
+      if (!e.key) return;
+      d.logos[k] = { key: String(e.key), mime: String(e.mime || ""), w: mgsPos(e.w, 0), h: mgsPos(e.h, 0), size: mgsPos(e.size, 0), ts: mgsPos(e.ts, 0) };
+    });
+    var slots = mgsSafeObj(o.slots);
+    mgsSlots().forEach(function (s) { d.slots[s] = slots[s] !== false; });
+    var c = mgsSafeObj(o.composite);
+    d.composite = {
+      size: mgsClamp(mgsPos(c.size, d.composite.size), MGS.LOGO_MIN_SIZE_PX, MGS.LOGO_MAX_SIZE_PX),
+      opacity: mgsClamp(mgsPos(c.opacity, d.composite.opacity), MGS.LOGO_MIN_OPACITY, MGS.LOGO_MAX_OPACITY),
+      position: LOGO_POSITIONS.indexOf(c.position) >= 0 ? c.position : d.composite.position,
+      margin: mgsClamp(mgsPos(c.margin, d.composite.margin), MGS.LOGO_MIN_MARGIN, MGS.LOGO_MAX_MARGIN)
+    };
+    var w = mgsSafeObj(o.webp);
+    d.webp = { quality: mgsClamp(mgsPos(w.quality, d.webp.quality), 0.1, 1), maxEdge: mgsClamp(mgsPos(w.maxEdge, d.webp.maxEdge), 128, 4096) };
+    var cr = mgsSafeObj(o.crop);
+    d.crop = { smartPreset: Object.keys(SMART_CROP_PRESETS).indexOf(cr.smartPreset) >= 0 ? cr.smartPreset : d.crop.smartPreset };
+    d.timestamp = mgsNow();
+    return d;
+  }
+  function mgsExportSettingsJSON() {
+    return JSON.stringify(mgsDefaultSettings(), null, 2);
+  }
+  function mgsApplySettings(o) {
+    var s = mgsSanitizeSettings(o);
+    S.mgsSettings = s;
+    var b = s.branding;
+    var setBrand = (typeof PLX.setBrand === "function") ? PLX.setBrand : null;
+    if (setBrand) setBrand(b.on, { name: b.name, tagline: b.tagline, badge: b.badge });
+    mgsSaveLogoMeta(s.logos);
+    mgsRenderLogoPanel();
+    if (S.tab === "image") renderImageTab();
+    return s;
+  }
+  function mgsFactoryReset() {
+    mgsReleaseLogoURL(S.mgsLogoPreviewKey);
+    S.mgsLogoPreviewKey = null;
+    S.mgsLogoCropperKey = null;
+    mgsDBClear().then(function () {
+      mgsSaveLogoMeta({});
+      var s = mgsDefaultSettings();
+      s.branding = { on: false, name: "", tagline: "", badge: "" };
+      mgsApplySettings(s);
+      return mgsRestoreThumbnails();
+    });
+    return true;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * HTML export (F9)
+   * ------------------------------------------------------------------ */
+  function mgsBuildExportHTML(opts) {
+    opts = mgsSafeObj(opts);
+    var brand = PLX.getBrand ? PLX.getBrand() : { on: false, name: "", tagline: "", badge: "" };
+    var html = "";
+    html += "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n";
+    html += "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n";
+    html += "<title>MGS Thumbnail Branding — Configured Engine</title>\n";
+    html += "<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;line-height:1.6;color:#1a1a2e}h1{color:#7c3aed}code{background:#f3f0ff;padding:2px 6px;border-radius:4px}</style>\n";
+    html += "</head>\n<body>\n";
+    html += "<h1>MGS Thumbnail Branding System v1.0 — Configured Engine</h1>\n";
+    html += "<p>This file was exported from the MGS Prompt Library Engine on " + mgsNow() + ".</p>\n";
+    html += "<h2>Brand Profile</h2>\n<ul>\n";
+    html += "<li><strong>Branding:</strong> " + (brand.on ? "ON" : "OFF") + "</li>\n";
+    if (brand.name) html += "<li><strong>Brand name:</strong> " + escT(brand.name) + "</li>\n";
+    if (brand.tagline) html += "<li><strong>Tagline:</strong> " + escT(brand.tagline) + "</li>\n";
+    if (brand.badge) html += "<li><strong>Badge:</strong> " + escT(brand.badge) + "</li>\n";
+    html += "</ul>\n";
+    if (opts.composite) {
+      var c = mgsSafeObj(opts.composite);
+      html += "<h2>Composite Settings</h2>\n<ul>\n";
+      html += "<li><strong>Logo size:</strong> " + mgsPos(c.size) + " px</li>\n";
+      html += "<li><strong>Opacity:</strong> " + mgsPos(c.opacity).toFixed(2) + "</li>\n";
+      html += "<li><strong>Position:</strong> " + escT(LOGO_POSITION_LABELS[c.position] || c.position) + "</li>\n";
+      html += "<li><strong>Margin:</strong> " + mgsPos(c.margin) + " px</li>\n</ul>\n";
+    }
+    html += "<h2>Brand Prompt Block</h2>\n<pre>" + escT(PLX.buildBrandBlock ? PLX.buildBrandBlock() : "(branding off)") + "</pre>\n";
+    if (opts.engineHTML) {
+      html += "<h2>Standalone Engine</h2>\n<p>Open the engine below directly in Windows Chrome (file://). It carries the full MGS v2.5.6 engine plus the branding layer.</p>\n";
+      html += "<details><summary>Open configured engine (inline)</summary>\n";
+      html += "<iframe srcdoc=\"" + escA(opts.engineHTML) + "\" style=\"width:100%;height:640px;border:1px solid #ddd;border-radius:8px\"></iframe>\n</details>\n";
+    }
+    html += "<p><em>Generated by MGS Thumbnail Branding System v1.0 (TB-12).</em></p>\n";
+    html += "</body>\n</html>\n";
+    return html;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Panel / UI renderers
+   * ------------------------------------------------------------------ */
+  function mgsRenderLogoPanel() {
+    var host = mgsTry(function () { return document.getElementById("mgs-logo-panel"); }, null);
+    if (!host) return;
+    var list = mgsLogoList();
+    var html = "<div class=\"mgs-logo-panel-head\">";
+    html += "<strong>Logo Engine</strong> <span class=\"mgs-logo-panel-sub\">F1 · IndexedDB storage · " +
+      (window.indexedDB ? "available" : "not available") + "</span></div>";
+    html += "<div class=\"mgs-logo-actions\">";
+    html += "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-logo-pick\">Choose logo…</button>";
+    html += "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-logo-paste\">Paste from clipboard</button>";
+    html += "</div>";
+    html += "<div class=\"mgs-logo-drop\" data-action=\"mgs-logo-drop\" tabindex=\"0\" role=\"button\" " +
+      "aria-label=\"Drop a logo file here\" aria-describedby=\"mgs-logo-drop-hint\">Drag &amp; drop a logo here</div>";
+    html += "<div class=\"mgs-logo-drop-hint\" id=\"mgs-logo-drop-hint\">PNG · JPG · WebP · GIF · max " +
+      (MGS.MAX_LOGO_BYTES / 1048576) + " MB</div>";
+    var p = mgsCurrentPrompt();
+    if (p) {
+      var key = mgsKey(p.libId, p.uid);
+      var meta = mgsLogoEntry(key);
+      html += "<div class=\"mgs-logo-current\" data-scope=\"prompt\" data-key=\"" + escA(key) + "\">";
+      if (meta) {
+        html += "<div class=\"mgs-logo-current-row\"><span class=\"mgs-logo-pill\">" + escT(meta.w + "×" + meta.h + " · " +
+          (meta.size / 1024).toFixed(0) + " KB · " + (meta.mime || "img")) + "</span>";
+        html += "<span class=\"mgs-logo-current-actions\">";
+        html += "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-logo-replace\">Replace</button>";
+        html += "<button type=\"button\" class=\"mgs-logo-btn mgs-logo-btn-danger\" data-action=\"mgs-logo-remove\">Remove</button>";
+        html += "</span></div>";
+      } else {
+        html += "<div class=\"mgs-logo-current-row mgs-logo-empty\">No logo stored for this prompt yet.</div>";
+      }
+      html += "</div>";
+    }
+    if (list.length) {
+      html += "<div class=\"mgs-logo-list-label\">Stored logos (" + list.length + ")</div>";
+      html += "<ul class=\"mgs-logo-list\">";
+      list.slice(0, 12).forEach(function (m) {
+        html += "<li><span class=\"mgs-logo-pill\">" + escT(m.w + "×" + m.h + " · " +
+          (m.size / 1024).toFixed(0) + " KB") + "</span><span class=\"mgs-logo-list-key\">" + escT(m.key) + "</span></li>";
+      });
+      html += "</ul>";
+    }
+    host.innerHTML = html;
+  }
+
+  function mgsRenderImageExtra() {
+    var host = mgsTry(function () { return document.getElementById("mgs-image-extra"); }, null);
+    if (!host) return;
+    var p = mgsCurrentPrompt();
+    var html = "";
+    if (p) {
+      var st = mgsCompositeState(p);
+      html += "<section class=\"mgs-brand-section\"><div class=\"mgs-brand-heading\">MGS Thumbnail Branding — Composite &amp; Export</div>";
+      html += "<div class=\"mgs-composite-grid\">";
+      html += "<div class=\"mgs-composite-field\"><label>Logo size <span data-mgs-comp=\"size\">" + Math.round(st.size) + "</span> px</label>" +
+        mgsRange(st.size, "mgs-comp-size", MGS.LOGO_MIN_SIZE_PX, MGS.LOGO_MAX_SIZE_PX) + "</div>";
+      html += "<div class=\"mgs-composite-field\"><label>Opacity <span data-mgs-comp=\"opacity\">" + st.opacity.toFixed(2) + "</span></label>" +
+        mgsRange(st.opacity * 100, "mgs-comp-opacity", Math.round(MGS.LOGO_MIN_OPACITY * 100), 100) + "</div>";
+      html += "<div class=\"mgs-composite-field\"><label>Position</label><select id=\"mgs-comp-pos\" aria-label=\"Logo position\">";
+      LOGO_POSITIONS.forEach(function (pos) {
+        html += "<option value=\"" + pos + "\"" + (st.position === pos ? " selected" : "") + ">" +
+          LOGO_POSITION_LABELS[pos] + "</option>";
+      });
+      html += "</select></div>";
+      html += "<div class=\"mgs-composite-field\"><label>Margin <span data-mgs-comp=\"margin\">" + Math.round(st.margin) + "</span> px</label>" +
+        mgsRange(st.margin, "mgs-comp-margin", MGS.LOGO_MIN_MARGIN, MGS.LOGO_MAX_MARGIN) + "</div>";
+      html += "</div>";
+      html += "<div class=\"mgs-logo-panel-sub\">Logo: " + (mgsLogoEntry(mgsKey(p.libId, p.uid))
+        ? "stored" : "none — upload one in the Logo Engine panel") + "</div>";
+      html += "<div class=\"mgs-composite-actions\">";
+      html += "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-comp-preview\">Composite preview</button>";
+      html += "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-export-webp\" data-slot=\"thumb\">Export WebP</button>";
+      html += "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-export-all\">Export All (ZIP)</button>";
+      html += "</div>";
+      if (!mgsWebPSupport()) {
+        html += "<div class=\"mgs-warn\">WebP export is not supported by this browser engine.</div>";
+      }
+      html += "</section>";
+      // F3/F4/F5: thumbnail slots
+      html += "<section class=\"mgs-brand-section\"><div class=\"mgs-brand-heading\">Thumbnail Slots (F3 · F4 · F5)</div>";
+      html += "<div class=\"mgs-slots-grid\">";
+      mgsSlots().forEach(function (slot) {
+        var entry = p.thumbs && p.thumbs[slot] ? p.thumbs[slot] : null;
+        html += "<div class=\"mgs-slot-card\" data-slot=\"" + slot + "\">";
+        html += "<div class=\"mgs-slot-head\"><span class=\"mgs-slot-title\">" + mgsSlotLabel(slot) + "</span>";
+        html += "<span class=\"mgs-slot-status\">" + (entry ? "ready" : "empty") + "</span></div>";
+        if (entry) {
+          html += "<img class=\"mgs-slot-img\" src=\"" + escA(entry.url) + "\" alt=\"" + mgsSlotLabel(slot) + " preview\">";
+          html += "<div class=\"mgs-slot-meta\">" + escT(entry.mime || "") + " · " + entry.width + "×" + entry.height + "</div>";
+        } else {
+          html += "<div class=\"mgs-slot-empty\" tabindex=\"0\" role=\"button\" data-action=\"mgs-slot-add\" data-slot=\"" +
+            slot + "\" aria-label=\"Add " + mgsSlotLabel(slot) + " image\">Click / drop / paste an image</div>";
+        }
+        html += "<div class=\"mgs-slot-actions\">";
+        html += "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-slot-add\" data-slot=\"" + slot + "\">Add image…</button>";
+        html += "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-slot-crop\" data-slot=\"" + slot + "\">Crop…</button>";
+        html += "<button type=\"button\" class=\"mgs-logo-btn mgs-logo-btn-danger\" data-action=\"mgs-slot-clear\" data-slot=\"" + slot + "\">Remove</button>";
+        html += "</div></div>";
+      });
+      html += "</div>";
+      html += "<div class=\"mgs-logo-panel-sub\">Paste works anywhere on the image panel · drag files onto a slot · Crop offers Smart (center-crop rule) and Manual (drag handles).</div>";
+      html += "</section>";
+    } else {
+      html += "<div class=\"mgs-logo-panel-sub\">Select a prompt to manage logos, composites and thumbnails.</div>";
+    }
+    host.innerHTML = html;
+    mgsAttachImageDropZones();
+  }
+  function mgsRange(val, id, min, max) {
+    return "<input type=\"range\" id=\"" + id + "\" min=\"" + min + "\" max=\"" + max + "\" value=\"" +
+      Math.round(val * 100) / 100 + "\" aria-label=\"" + id + "\" data-mgs-comp-input=\"" + id + "\">";
+  }
+  function mgsCompositeState(p) {
+    if (!S.mgsSettings) S.mgsSettings = mgsDefaultSettings();
+    return S.mgsSettings.composite;
+  }
+  function mgsSaveCompositeState() {
+    if (!S.mgsSettings) S.mgsSettings = mgsDefaultSettings();
+    var c = S.mgsSettings.composite;
+    var sizeEl = mgsTry(function () { return document.getElementById("mgs-comp-size"); }, null);
+    var opEl = mgsTry(function () { return document.getElementById("mgs-comp-opacity"); }, null);
+    var posEl = mgsTry(function () { return document.getElementById("mgs-comp-pos"); }, null);
+    var marEl = mgsTry(function () { return document.getElementById("mgs-comp-margin"); }, null);
+    if (sizeEl) c.size = mgsClamp(mgsPos(sizeEl.value), MGS.LOGO_MIN_SIZE_PX, MGS.LOGO_MAX_SIZE_PX);
+    if (opEl) c.opacity = mgsClamp(mgsPos(opEl.value) / 100, MGS.LOGO_MIN_OPACITY, MGS.LOGO_MAX_OPACITY);
+    if (posEl && LOGO_POSITIONS.indexOf(posEl.value) >= 0) c.position = posEl.value;
+    if (marEl) c.margin = mgsClamp(mgsPos(marEl.value), MGS.LOGO_MIN_MARGIN, MGS.LOGO_MAX_MARGIN);
+    mgsUpdateCompLabels();
+    return c;
+  }
+  function mgsUpdateCompLabels() {
+    mgsTry(function () {
+      var c = mgsCompositeState(mgsCurrentPrompt());
+      var map = { size: Math.round(c.size) + " px", opacity: c.opacity.toFixed(2), margin: Math.round(c.margin) + " px" };
+      Object.keys(map).forEach(function (k) {
+        var el = document.querySelector("[data-mgs-comp=\"" + k + "\"]");
+        if (el) el.textContent = map[k];
+      });
+    }, null);
+  }
+  function mgsAttachImageDropZones() {
+    mgsTry(function () {
+      var panel = document.getElementById("panel-image");
+      if (!panel || panel._mgsDropBound) return;
+      panel._mgsDropBound = true;
+      panel.addEventListener("dragover", function (e) {
+        if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0) {
+          e.preventDefault();
+        }
+      });
+      panel.addEventListener("drop", function (e) {
+        if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+        e.preventDefault();
+        mgsHandleDroppedFiles(e.dataTransfer.files, e.target);
+      });
+      panel.addEventListener("paste", function (e) {
+        if (!e.clipboardData || !e.clipboardData.files || !e.clipboardData.files.length) return;
+        e.preventDefault();
+        mgsHandleDroppedFiles(e.clipboardData.files, e.target);
+      });
+    }, null);
+  }
+  function mgsHandleDroppedFiles(files, target) {
+    var p = mgsCurrentPrompt();
+    if (!p) { mgsWarn("Select a prompt first."); return; }
+    var slotEl = mgsTry(function () { return (target && target.closest) ? target.closest(".mgs-slot-card") : null; }, null);
+    var slot = slotEl ? slotEl.getAttribute("data-slot") : null;
+    var images = [];
+    for (var i = 0; i < files.length; i++) {
+      if (String(files[i].type || "").indexOf("image/") === 0) images.push(files[i]);
+    }
+    if (!images.length) { mgsWarn("No image files in this drop/paste."); return; }
+    if (slot) {
+      mgsAssignThumb(p, slot, images[0]).then(function (r) {
+        if (!r.ok) mgsWarn(r.reason);
+        else toast("MGS: " + mgsSlotLabel(slot) + " image added.");
+      });
+    } else {
+      mgsAssignThumb(p, "thumb", images[0]).then(function (r) {
+        if (!r.ok) { mgsWarn(r.reason); return; }
+        var rest = images.slice(1), idx = 0;
+        function next() {
+          if (idx >= rest.length) return;
+          mgsAssignThumb(p, idx < 2 ? "before" : "after", rest[idx]).then(function () { idx++; next(); });
+        }
+        next();
+        toast("MGS: thumbnail images added.");
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * F5 crop modal
+   * ------------------------------------------------------------------ */
+  function mgsOpenCropModal(slot) {
+    var p = mgsCurrentPrompt();
+    if (!p || !p.thumbs || !p.thumbs[slot]) { mgsWarn("Add an image to this slot first."); return; }
+    mgsSaveCompositeState();
+    var host = mgsTry(function () { return document.getElementById("mgs-crop-modal"); }, null);
+    if (!host) return;
+    var entry = p.thumbs[slot];
+    mgsCropDrag = null;
+    var html = "<div class=\"mgs-crop-head\"><strong>Crop " + mgsSlotLabel(slot) + " image</strong>" +
+      "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-crop-close\">Close</button></div>";
+    html += "<div class=\"mgs-crop-presets\"><label>Smart preset: <select id=\"mgs-crop-preset\">";
+    Object.keys(SMART_CROP_PRESETS).forEach(function (k) {
+      html += "<option value=\"" + k + "\">" + escT(SMART_CROP_PRESETS[k].name) + "</option>";
+    });
+    html += "</select></label><button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-crop-smart\">Apply Smart Crop</button></div>";
+    html += "<div class=\"mgs-crop-stage-wrap\" id=\"mgs-crop-stage-wrap\"></div>";
+    html += "<div class=\"mgs-crop-preview-wrap\"><div class=\"mgs-crop-preview\" id=\"mgs-crop-preview\"></div>" +
+      "<div class=\"mgs-logo-panel-sub\">Drag the handles to crop manually, or drag the box to move it.</div></div>";
+    html += "<div class=\"mgs-logo-actions\"><button type=\"button\" class=\"mgs-logo-btn mgs-logo-btn-primary\" data-action=\"mgs-crop-apply\">Apply crop</button>" +
+      "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-crop-reset\">Reset to full image</button></div>";
+    host.innerHTML = html;
+    host.classList.add("mgs-crop-open");
+    var wrap = document.getElementById("mgs-crop-stage-wrap");
+    var stage = mgsCropStage(wrap, entry, { ratio: null });
+    mgsCropPreviewEl = document.getElementById("mgs-crop-preview");
+    if (mgsCropPreviewEl) {
+      mgsCropPreviewEl.style.backgroundImage = "url('" + entry.url + "')";
+      mgsCropPreviewEl.style.backgroundRepeat = "no-repeat";
+      mgsRenderCropPreview(mgsCropPreviewEl, mgsTry(function () { return wrap.querySelector(".mgs-crop-box"); }, { offsetLeft: 0, offsetTop: 0, offsetWidth: 0, offsetHeight: 0 }), stage, entry, { ratio: null });
+    }
+  }
+  function mgsCloseCropModal() {
+    var host = mgsTry(function () { return document.getElementById("mgs-crop-modal"); }, null);
+    if (host) { host.classList.remove("mgs-crop-open"); host.innerHTML = ""; }
+    mgsResetCropDrag();
+    mgsCropPreviewEl = null;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Actions (F1–F9)
+   * ------------------------------------------------------------------ */
+  function mgsAction(a, target) {
+    var p = mgsCurrentPrompt();
+    var slot = target && target.getAttribute ? target.getAttribute("data-slot") : null;
+    if (a === "mgs-logo-pick") {
+      mgsSaveCompositeState();
+      var logoInput = mgsTry(function () { return document.getElementById("mgsLogoInput") || mgsMakeInput("mgsLogoInput"); }, null);
+      if (!logoInput) { mgsWarn("Image input unavailable."); return; }
+      logoInput.value = "";
+      mgsTry(function () { logoInput.click(); }, null);
+      return true;
+    }
+    if (a === "mgs-logo-paste") {
+      mgsSaveCompositeState();
+      mgsReadClipboardImage().then(function (file) {
+        if (!file) { mgsWarn("No image found in the clipboard."); return; }
+        mgsStoreLogoFile(p.libId, p.uid, file).then(function (r) {
+          if (!r.ok) mgsWarn(r.reason);
+          else toast("MGS: logo stored.");
+        });
+      });
+      return true;
+    }
+    if (a === "mgs-logo-drop" || a === "mgs-logo-dropzone") { return true; }
+    if (a === "mgs-logo-replace") {
+      if (!p) return true;
+      mgsDeleteLogo(p.libId, p.uid).then(function () {
+        return mgsStoreLogoFile(p.libId, p.uid, mgsTry(function () { return mgsLogoPendingFile; }, null));
+      }).then(function (r) {
+        if (!r || !r.ok) mgsWarn((r && r.reason) || "Replace cancelled.");
+        else toast("MGS: logo replaced.");
+      });
+      return true;
+    }
+    if (a === "mgs-logo-remove") {
+      if (!p) return true;
+      mgsDeleteLogo(p.libId, p.uid).then(function (had) {
+        if (had) toast("MGS: logo removed.");
+      });
+      return true;
+    }
+    if (a === "mgs-comp-preview") {
+      mgsSaveCompositeState();
+      mgsRenderCompositePreview(p);
+      return true;
+    }
+    if (a === "mgs-comp-reset") {
+      S.mgsSettings = mgsDefaultSettings();
+      mgsRenderImageExtra();
+      toast("MGS: composite settings reset to defaults.");
+      return true;
+    }
+    if (a === "mgs-export-webp") {
+      mgsSaveCompositeState();
+      mgsExportOneWebP(p, slot || "thumb");
+      return true;
+    }
+    if (a === "mgs-export-all") { mgsExportAllZIP(p); return true; }
+    if (a === "mgs-slot-add") {
+      mgsSaveCompositeState();
+      var slotInput = mgsTry(function () { return document.getElementById("mgsSlotInput") || mgsMakeInput("mgsSlotInput"); }, null);
+      if (!slotInput) { mgsWarn("Image input unavailable."); return true; }
+      slotInput.dataset.slot = slot || "thumb";
+      slotInput.value = "";
+      mgsTry(function () { slotInput.click(); }, null);
+      return true;
+    }
+    if (a === "mgs-slot-crop") { mgsOpenCropModal(slot || "thumb"); return true; }
+    if (a === "mgs-slot-clear") {
+      if (!p || !p.thumbs || !p.thumbs[slot]) return true;
+      mgsRevokeThumbURL(p.thumbs[slot]);
+      delete p.thumbs[slot];
+      if (S.tab === "image") renderImageTab();
+      toast("MGS: " + mgsSlotLabel(slot) + " image removed.");
+      return true;
+    }
+    if (a === "mgs-crop-close") { mgsCloseCropModal(); return true; }
+    if (a === "mgs-crop-smart") {
+      var presetSel = mgsTry(function () { return document.getElementById("mgs-crop-preset"); }, null);
+      var preset = presetSel ? presetSel.value : "smart-balanced";
+      var presetDef = SMART_CROP_PRESETS[preset] || SMART_CROP_PRESETS["smart-balanced"];
+      var entry = p && p.thumbs ? p.thumbs[slot] : null;
+      if (!entry) { mgsWarn("Add an image to this slot first."); return true; }
+      var rect = mgsSmartCropRect(entry, presetDef.ratio);
+      var box = mgsTry(function () { return document.querySelector("#mgs-crop-stage-wrap .mgs-crop-box"); }, null);
+      var stage = mgsTry(function () { return document.querySelector("#mgs-crop-stage-wrap .mgs-crop-stage"); }, null);
+      if (box && stage) {
+        mgsApplyCropRectToBox(box, stage, rect, entry);
+        mgsRenderCropPreview(mgsCropPreviewEl, box, stage, entry, { ratio: presetDef.ratio });
+        toast("MGS: Smart Crop applied — " + presetDef.name + " (center-crop rule).");
+      }
+      return true;
+    }
+    if (a === "mgs-crop-apply") {
+      var stageEl = mgsTry(function () { return document.querySelector("#mgs-crop-stage-wrap .mgs-crop-stage"); }, null);
+      var boxEl = mgsTry(function () { return document.querySelector("#mgs-crop-stage-wrap .mgs-crop-box"); }, null);
+      var entry2 = p && p.thumbs ? p.thumbs[slot] : null;
+      if (entry2 && stageEl && boxEl) {
+        var rect2 = mgsComputeCropRect(entry2, boxEl, stageEl);
+        if (rect2 && rect2.w >= 8 && rect2.h >= 8) {
+          entry2.cropRect = rect2;
+          mgsApplyCropToEntry(p, slot);
+          mgsCloseCropModal();
+          toast("MGS: crop applied to " + mgsSlotLabel(slot) + ".");
+        } else {
+          mgsWarn("Crop area too small — adjust the crop box.");
+        }
+      }
+      return true;
+    }
+    if (a === "mgs-crop-reset") {
+      var entry3 = p && p.thumbs ? p.thumbs[slot] : null;
+      if (entry3) {
+        delete entry3.cropRect;
+        mgsTry(function () {
+          var stage3 = document.querySelector("#mgs-crop-stage-wrap .mgs-crop-stage");
+          var box3 = document.querySelector("#mgs-crop-stage-wrap .mgs-crop-box");
+          if (stage3 && box3) {
+            box3.style.left = ""; box3.style.top = ""; box3.style.width = ""; box3.style.height = "";
+            box3._init = false;
+            mgsLayoutCrop(stage3, box3, mgsTry(function () { return box3.querySelectorAll(".mgs-crop-h"); }, []), entry3, { ratio: null });
+          }
+        }, null);
+        toast("MGS: crop reset to full image.");
+      }
+      return true;
+    }
+    if (a === "mgs-settings-export") {
+      var json = mgsExportSettingsJSON();
+      var blob = new Blob([json], { type: "application/json" });
+      mgsDownloadBlob(blob, "mgs-thumbnail-branding-settings.json");
+      toast("MGS: settings exported.");
+      return true;
+    }
+    if (a === "mgs-settings-import") {
+      var imp = mgsTry(function () { return document.getElementById("mgs-settings-input"); }, null);
+      if (!imp) {
+        var host2 = document.createElement("input");
+        host2.type = "file";
+        host2.accept = "application/json,.json";
+        host2.id = "mgs-settings-input";
+        host2.style.position = "fixed";
+        host2.style.left = "-9999px";
+        document.body.appendChild(host2);
+        imp = host2;
+      }
+      imp.value = "";
+      mgsTry(function () { imp.click(); }, null);
+      return true;
+    }
+    if (a === "mgs-settings-confirm-reset") {
+      var host3 = mgsTry(function () { return document.getElementById("mgs-reset-confirm"); }, null);
+      if (host3) {
+        host3.innerHTML = "<div class=\"mgs-logo-panel-sub\">Factory Reset removes all logos (IndexedDB), thumbnails and brand settings, and restores Factory Defaults. Continue?</div>" +
+          "<div class=\"mgs-logo-actions\"><button type=\"button\" class=\"mgs-logo-btn mgs-logo-btn-danger\" data-action=\"mgs-settings-factory-reset\">Yes — Factory Reset</button>" +
+          "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-settings-cancel-reset\">Cancel</button></div>";
+      }
+      return true;
+    }
+    if (a === "mgs-settings-cancel-reset") {
+      var host4 = mgsTry(function () { return document.getElementById("mgs-reset-confirm"); }, null);
+      if (host4) host4.innerHTML = "<div class=\"mgs-logo-panel-sub\">Factory Reset restores Factory Defaults only. It is not a deletion of the engine.</div>";
+      return true;
+    }
+    if (a === "mgs-settings-factory-reset") {
+      mgsFactoryReset();
+      toast("MGS: Factory Reset complete — Factory Defaults restored.");
+      return true;
+    }
+    if (a === "mgs-export-html") {
+      mgsSaveCompositeState();
+      mgsExportEngineHTML();
+      return true;
+    }
+    return false;
+  }
+  function mgsApplyCropRectToBox(box, stage, rect, entry) {
+    var rect2 = stage.getBoundingClientRect();
+    if (!rect2.width || !rect2.height || !entry || !entry.width) return;
+    var scale = Math.min(rect2.width / entry.width, rect2.height / entry.height);
+    var dispImgW = entry.width * scale, dispImgH = entry.height * scale;
+    var left = (rect2.width - dispImgW) / 2, top = (rect2.height - dispImgH) / 2;
+    box.style.left = Math.round(left + rect.x * scale) + "px";
+    box.style.top = Math.round(top + rect.y * scale) + "px";
+    box.style.width = Math.round(rect.w * scale) + "px";
+    box.style.height = Math.round(rect.h * scale) + "px";
+    var handles = mgsTry(function () { return box.querySelectorAll(".mgs-crop-h"); }, []);
+    mgsPlaceHandles(box, { nw: handles[0], n: handles[1], ne: handles[2], e: handles[3], se: handles[4], s: handles[5], sw: handles[6], w: handles[7] });
+  }
+  function mgsReadClipboardImage() {
+    return new Promise(function (resolve) {
+      var imgInput = mgsTry(function () { return document.getElementById("mgs-logo-input") || document.getElementById("imgInput"); }, null);
+      if (window.ClipboardEvent && window.ClipboardEvent.prototype &&
+        typeof window.ClipboardEvent.prototype.clipboardData !== "undefined") {
+        var ev = new ClipboardEvent("paste");
+        mgsTry(function () { document.dispatchEvent(ev); }, null);
+      }
+      var fromInput = function () {
+        if (imgInput && imgInput.files && imgInput.files.length) {
+          var f = imgInput.files[0];
+          if (String(f.type || "").indexOf("image/") === 0) return resolve(f);
+        }
+        resolve(null);
+      };
+      setTimeout(fromInput, 120);
+      mgsTry(function () {
+        if (navigator.clipboard && navigator.clipboard.read) {
+          navigator.clipboard.read().then(function (items) {
+            for (var i = 0; i < items.length; i++) {
+              var type = items[i].types || [];
+              if (type.indexOf("image/png") >= 0) {
+                items[i].getType("image/png").then(function (blob) { resolve(new File([blob], "clipboard.png", { type: "image/png" })); });
+                return;
+              }
+            }
+            fromInput();
+          }).catch(fromInput);
+        } else {
+          fromInput();
+        }
+      }, null);
+    });
+  }
+  function mgsRenderCompositePreview(p) {
+    var host = mgsTry(function () { return document.getElementById("mgs-composite-preview"); }, null);
+    if (!host) {
+      var wrap = mgsTry(function () { return document.querySelector(".mgs-brand-section"); }, null);
+      if (wrap) {
+        host = document.createElement("div");
+        host.id = "mgs-composite-preview";
+        wrap.appendChild(host);
+      }
+    }
+    if (!host) return;
+    if (!p) { host.innerHTML = "<div class=\"mgs-logo-panel-sub\">Select a prompt.</div>"; return; }
+    mgsLogoBlobURL(mgsKey(p.libId, p.uid)).then(function (logoURL) {
+      var slot = p.thumbs && p.thumbs.thumb ? p.thumbs.thumb : (p.thumbs && p.thumbs.after ? p.thumbs.after : null);
+      if (!slot) { host.innerHTML = "<div class=\"mgs-logo-panel-sub\">Add a thumbnail image to preview the composite.</div>"; return; }
+      mgsLoadImageEl(slot.url).then(function (img) {
+        if (!img) { host.innerHTML = "<div class=\"mgs-warn\">Source image could not be decoded.</div>"; return; }
+        var comp = mgsCompositeState(p);
+        var target = mgsTargetSize(img.naturalWidth || img.width, img.naturalHeight || img.height, THUMB_MAX_PX);
+        var canvas = mgsTry(function () { var c = document.createElement("canvas"); c.width = target.w; c.height = target.h; return c; }, null);
+        if (!canvas) { host.innerHTML = "<div class=\"mgs-warn\">Canvas is unavailable.</div>"; return; }
+        var ctx = canvas.getContext && canvas.getContext("2d");
+        if (!ctx) { host.innerHTML = "<div class=\"mgs-warn\">2D context unavailable.</div>"; return; }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        if (logoURL) {
+          mgsLoadImageEl(logoURL).then(function (logoImg) {
+            if (!logoImg) { host.innerHTML = "<div class=\"mgs-warn\">Logo image could not be decoded.</div>"; return; }
+            mgsCompositeDraw(ctx, { canvasW: canvas.width, canvasH: canvas.height,
+              logoW: logoImg.naturalWidth, logoH: logoImg.naturalHeight,
+              opacity: comp.opacity, position: comp.position, margin: comp.margin, logo: logoImg });
+            var dataURL = mgsTry(function () { return canvas.toDataURL("image/png"); }, null);
+            if (!dataURL) { host.innerHTML = "<div class=\"mgs-warn\">Preview rendering is unavailable in this browser.</div>"; return; }
+            host.innerHTML = "";
+            var out = document.createElement("img");
+            out.src = dataURL;
+            out.style.maxWidth = "100%";
+            out.style.borderRadius = "8px";
+            out.alt = "Composite preview";
+            host.appendChild(out);
+          });
+        } else {
+          host.innerHTML = "<div class=\"mgs-warn\">No logo stored for this prompt — upload one in the Logo Engine panel. " +
+            "Exports require a logo (no silent unbranded export).</div>";
+        }
+      });
+    });
+  }
+  function mgsExportOneWebP(p, slotName) {
+    var entry = p.thumbs && p.thumbs[slotName];
+    if (!entry) { mgsWarn("No image in the " + mgsSlotLabel(slotName) + " slot."); return; }
+    mgsLogoBlobURL(mgsKey(p.libId, p.uid)).then(function (logoURL) {
+      if (!logoURL) { mgsWarn("No logo stored — add a logo before exporting (no silent unbranded export)."); return; }
+      mgsLoadImageEl(logoURL).then(function (logoImg) {
+        if (!logoImg) { mgsWarn("Logo image could not be decoded."); return; }
+        mgsLoadImageEl(entry.url).then(function (img) {
+          if (!img) { mgsWarn("Thumbnail image could not be decoded."); return; }
+          img.mgsLogoEl = logoImg;
+          var comp = mgsCompositeState(p);
+          mgsExportWebP(img, {
+            maxEdge: mgsTry(function () { return S.mgsSettings.webp.maxEdge; }, THUMB_MAX_PX),
+            quality: mgsTry(function () { return S.mgsSettings.webp.quality; }, 0.92),
+            composite: { opacity: comp.opacity, position: comp.position, margin: comp.margin }
+          }).then(function (r) {
+            if (!r.ok) { mgsWarn(r.reason); return; }
+            mgsDownloadBlob(r.blob, mgsTry(function () {
+              return (p.num ? String(p.num) + "-" : "") + mgsSlotLabel(slotName) + ".webp";
+            }, "export.webp"));
+            toast("MGS: WebP exported (" + r.width + "×" + r.height + ", verified image/webp).");
+          });
+        });
+      });
+    });
+  }
+  function mgsExportAllZIP(p) {
+    if (!p) { mgsWarn("Select a prompt first."); return; }
+    var logoURL = mgsLogoBlobURL(mgsKey(p.libId, p.uid));
+    var files = [];
+    var base = (p.num ? String(p.num) + "-" : "") + "mgs-" + mgsTry(function () { return PLX.shortTitle ? PLX.shortTitle(p.fields.title) : p.fields.title; }, "export");
+    logoURL.then(function (url) {
+      if (!url) { mgsWarn("No logo stored — Export All needs a logo (no silent unbranded export)."); return; }
+      mgsLoadImageEl(url).then(function (logoImg) {
+        var comp = mgsCompositeState(p);
+        var chain = Promise.resolve();
+        mgsSlots().forEach(function (slot) {
+          var entry = p.thumbs && p.thumbs[slot];
+          if (!entry) return;
+          chain = chain.then(function () {
+            return mgsLoadImageEl(entry.url).then(function (img) {
+              if (!img) return;
+              img.mgsLogoEl = logoImg;
+              return mgsExportWebP(img, {
+                maxEdge: mgsTry(function () { return S.mgsSettings.webp.maxEdge; }, THUMB_MAX_PX),
+                quality: mgsTry(function () { return S.mgsSettings.webp.quality; }, 0.92),
+                composite: { opacity: comp.opacity, position: comp.position, margin: comp.margin }
+              }).then(function (r) {
+                if (r.ok) files.push({ name: base + "-" + slot + ".webp", data: r.blob, type: "image/webp" });
+              });
+            });
+          });
+        });
+        chain.then(function () {
+          if (!files.length) { mgsWarn("No exportable thumbnail images for this prompt."); return; }
+          return mgsZip(files).then(function (zip) {
+            if (!zip) { mgsWarn("ZIP build failed."); return; }
+            mgsDownloadBlob(zip, base + "-mgs-export-all.zip");
+            toast("MGS: Export All complete — " + files.length + " file(s) in one ZIP.");
+          });
+        });
+      });
+    });
+  }
+  function mgsExportEngineHTML() {
+    mgsSaveCompositeState();
+    var engineHTML = mgsTry(function () { return document.documentElement.outerHTML; }, null);
+    var report = mgsBuildExportHTML({ composite: mgsCompositeState(mgsCurrentPrompt()), engineHTML: engineHTML });
+    var blob = new Blob([report], { type: "text/html" });
+    mgsDownloadBlob(blob, "mgs-engine-export.html");
+    toast("MGS: configured engine HTML exported.");
+  }
+  function mgsDownloadBlob(blob, filename) {
+    var url = mgsTry(function () { return URL.createObjectURL(blob); }, null);
+    if (!url) { mgsWarn("Download failed — object URL unavailable."); return; }
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      mgsTry(function () { URL.revokeObjectURL(url); }, null);
+      mgsTry(function () { document.body.removeChild(a); }, null);
+    }, 1500);
+  }
+  function mgsRestoreThumbnails() {
+    mgsTry(function () {
+      var libs = S.libs || [];
+      libs.forEach(function (lib) {
+        (lib.prompts || []).forEach(function (p) {
+          if (p.thumbs) {
+            mgsSlots().forEach(function (slot) {
+              var e = p.thumbs[slot];
+              if (e && e.url) mgsRevokeThumbURL(e);
+            });
+          }
+        });
+      });
+    }, null);
+    if (S.tab === "image") renderImageTab();
+    return true;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Wiring: state vars, boot injections, panel hosts
+   * ------------------------------------------------------------------ */
+  try {
+    S.mgsLogoPreviewKey = null;
+    S.mgsLogoCropperKey = null;
+    S.mgsSettings = mgsDefaultSettings();
+    S.mgsLogoPendingFile = null;
+  } catch (e) { /* S may be scoped; ignore */ }
+
+  // Dedicated hidden inputs for MGS flows (kept separate from the engine's
+  // #imgInput so the engine's own change handler cannot consume them).
+  function mgsMakeInput(id) {
+    var existing = document.getElementById(id);
+    if (existing) return existing;
+    var i = document.createElement("input");
+    i.type = "file"; i.id = id; i.accept = "image/*"; i.multiple = true;
+    i.style.position = "fixed"; i.style.left = "-9999px"; i.style.width = "1px"; i.style.height = "1px";
+    i.style.opacity = "0"; i.style.pointerEvents = "none";
+    document.body.appendChild(i);
+    return i;
+  }
+  function mgsAttachMgsInputs() {
+    var logoInput = mgsMakeInput("mgsLogoInput");
+    var slotInput = mgsMakeInput("mgsSlotInput");
+    if (!logoInput._mgsWired) {
+      logoInput._mgsWired = true;
+      logoInput.addEventListener("change", function () {
+        var files = logoInput.files;
+        if (!files || !files.length) return;
+        var p = mgsCurrentPrompt();
+        if (!p) { mgsWarn("Select a prompt first."); logoInput.value = ""; return; }
+        mgsStoreLogoFile(p.libId, p.uid, files[0]).then(function (r) {
+          if (!r.ok) mgsWarn(r.reason);
+          else { toast("MGS: logo stored."); mgsRenderCompositePreview(p); }
+        });
+        logoInput.value = "";
+      });
+    }
+    if (!slotInput._mgsWired) {
+      slotInput._mgsWired = true;
+      slotInput.addEventListener("change", function () {
+        var files = slotInput.files;
+        if (!files || !files.length) return;
+        var p = mgsCurrentPrompt();
+        var slotName = slotInput.dataset.slot || "thumb";
+        if (!p) { mgsWarn("Select a prompt first."); slotInput.value = ""; return; }
+        mgsAssignThumb(p, slotName, files[0]).then(function (r) {
+          if (!r.ok) mgsWarn(r.reason);
+          else toast("MGS: " + mgsSlotLabel(slotName) + " image added.");
+        });
+        slotInput.value = "";
+        delete slotInput.dataset.slot;
+      });
+    }
+  }
+  mgsTry(mgsAttachMgsInputs, null);
+  mgsTry(function () { document.addEventListener("DOMContentLoaded", mgsAttachMgsInputs); }, null);
+
+  // Click routing for mgs-* actions (the engine's inline click chain does not
+  // know these actions, so this listener handles them after the engine's own).
+  mgsTry(function () {
+    document.addEventListener("click", function (e) {
+      var t = delegatedActionTarget(e.target);
+      if (!t) return;
+      var a = t.dataset ? t.dataset.action : null;
+      if (a && String(a).indexOf("mgs-") === 0) {
+        mgsAction(a, t);
+      }
+    });
+  }, null);
+
+  // Logo dropzone (delegated on document; the panel host is dynamic)
+  mgsTry(function () {
+    document.addEventListener("dragover", function (e) {
+      var host = e.target && e.target.closest ? e.target.closest(".mgs-logo-drop") : null;
+      if (host) { e.preventDefault(); host.classList.add("mgs-logo-drop-active"); }
+    });
+    document.addEventListener("dragleave", function (e) {
+      var host = e.target && e.target.closest ? e.target.closest(".mgs-logo-drop") : null;
+      if (host) host.classList.remove("mgs-logo-drop-active");
+    });
+    document.addEventListener("drop", function (e) {
+      var host = e.target && e.target.closest ? e.target.closest(".mgs-logo-drop") : null;
+      if (!host || !e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+      e.preventDefault();
+      host.classList.remove("mgs-logo-drop-active");
+      var p = mgsCurrentPrompt();
+      if (!p) { mgsWarn("Select a prompt first."); return; }
+      mgsStoreLogoFile(p.libId, p.uid, e.dataTransfer.files[0]).then(function (r) {
+        if (!r.ok) mgsWarn(r.reason);
+        else toast("MGS: logo stored.");
+      });
+    });
+    // Logo dropzone keyboard activation
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var host = e.target && e.target.classList && e.target.classList.contains("mgs-logo-drop") ? e.target : null;
+      if (!host) return;
+      e.preventDefault();
+      mgsAction("mgs-logo-pick", { getAttribute: function () { return "prompt"; } });
+    });
+  }, null);
+
+  // Panel hosts + settings panel
+  function mgsRenderSettingsPanel() {
+    var settingsHost = mgsTry(function () { return document.getElementById("mgs-settings-panel"); }, null);
+    if (!settingsHost || settingsHost._mgsSettingsWired) return;
+    settingsHost._mgsSettingsWired = true;
+    settingsHost.innerHTML = "<div class=\"mgs-brand-heading\">MGS Settings (F8)</div>" +
+      "<div class=\"mgs-logo-actions\">" +
+      "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-settings-export\">Export settings JSON</button>" +
+      "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-settings-import\">Import settings JSON</button>" +
+      "<button type=\"button\" class=\"mgs-logo-btn\" data-action=\"mgs-export-html\">Export configured engine HTML</button>" +
+      "</div>" +
+      "<div id=\"mgs-reset-confirm\"><div class=\"mgs-logo-panel-sub\">Factory Reset restores Factory Defaults only. It is not a deletion of the engine.</div>" +
+      "<div class=\"mgs-logo-actions\"><button type=\"button\" class=\"mgs-logo-btn mgs-logo-btn-danger\" data-action=\"mgs-settings-confirm-reset\">Factory Reset…</button></div></div>";
+  }
+  mgsTry(mgsRenderSettingsPanel, null);
+
+  // Render hooks: brand panel + image extra (idempotent via flag)
+  mgsTry(function () {
+    var origRenderImageTab = renderImageTab;
+    renderImageTab = function () {
+      origRenderImageTab();
+      mgsRenderLogoPanel();
+      mgsRenderImageExtra();
+      mgsAttachImageDropZones();
+    };
+  }, null);
+  mgsTry(function () {
+    if (PLX._mgsBootWired) return;
+    PLX._mgsBootWired = true;
+    var origBoot = boot;
+    boot = function () {
+      mgsRenderLogoPanel();
+      try { origBoot(); } catch (e) { /* keep boot alive */ }
+      mgsAttachMgsInputs();
+      mgsRenderLogoPanel();
+      mgsRenderImageExtra();
+    };
+  }, null);
+  mgsTry(function () {
+    var host = document.getElementById("mgs-logo-panel");
+    if (!host) {
+      host = document.createElement("section");
+      host.id = "mgs-logo-panel";
+      host.className = "mgs-brand-section";
+      var panel = document.getElementById("panel-image");
+      if (panel) panel.insertBefore(host, panel.firstChild);
+    }
+  }, null);
+  mgsTry(function () {
+    var host = document.getElementById("mgs-image-extra");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "mgs-image-extra";
+      var panel = document.getElementById("panel-image");
+      if (panel) panel.appendChild(host);
+    }
+  }, null);
+  mgsTry(function () {
+    var host = document.getElementById("mgs-crop-modal");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "mgs-crop-modal";
+      host.className = "mgs-crop-modal";
+      document.body.appendChild(host);
+    }
+  }, null);
+  mgsTry(function () {
+    var host = document.getElementById("mgs-settings-panel");
+    if (!host) {
+      host = document.createElement("section");
+      host.id = "mgs-settings-panel";
+      host.className = "mgs-brand-section";
+      var panel = document.getElementById("panel-publisher");
+      if (panel) panel.appendChild(host);
+      else { var p2 = document.getElementById("panel-image"); if (p2) p2.appendChild(host); else document.body.appendChild(host); }
+    }
+    mgsRenderSettingsPanel();
+  }, null);
+
+  // Action router hook
+  mgsTry(function () {
+    PLX.mgsAction = mgsAction;
+    PLX.mgsZip = mgsZip;
+    PLX.mgsCrc32 = mgsCrc32;
+    PLX.mgsTargetSize = mgsTargetSize;
+    PLX.mgsLayoutRect = mgsLayoutRect;
+    PLX.mgsCompositeDraw = mgsCompositeDraw;
+    PLX.mgsSmartCropRect = mgsSmartCropRect;
+    PLX.mgsWebPSupport = mgsWebPSupport;
+    PLX.mgsExportWebP = mgsExportWebP;
+    PLX.mgsVerifyWebP = mgsVerifyWebP;
+    PLX.mgsSettingsDefaults = mgsDefaultSettings;
+    PLX.mgsSanitizeSettings = mgsSanitizeSettings;
+    PLX.mgsLogoMeta = mgsLoadLogoMeta;
+    PLX.mgsLogoStore = mgsStoreLogoFile;
+    PLX.mgsLogoDelete = mgsDeleteLogo;
+    PLX.mgsAssignThumb = mgsAssignThumb;
+    PLX.mgsValidateImage = mgsValidateImage;
+    PLX.mgsReadImageDims = mgsReadImageDims;
+    PLX.mgsBuildExportHTML = mgsBuildExportHTML;
+    PLX.MGS_TAG = MGS.TAG;
+    PLX.MGS_LIMITS = MGS;
+    PLX.MGS_POSITIONS = LOGO_POSITIONS;
+    PLX.MGS_CROP_PRESETS = SMART_CROP_PRESETS;
+    var origRouter = dispatchAction;
+    dispatchAction = function (action, target) {
+      if (action && String(action).indexOf("mgs-") === 0) {
+        if (mgsAction(action, target)) return;
+      }
+      return origRouter(action, target);
+    };
+  }, null);
+
+  /* ------------------------------------------------------------------ *
+   * Initial render (module executes after the engine's boot() call)
+   * ------------------------------------------------------------------ */
+  mgsTry(function () {
+    mgsRenderLogoPanel();
+    mgsRenderImageExtra();
+    mgsAttachImageDropZones();
+  }, null);
+})();
+
+/* ==== end MGS TB-12 module ==== */
 })();
 
 </script>

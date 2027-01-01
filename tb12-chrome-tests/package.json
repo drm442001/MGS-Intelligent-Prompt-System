@@ -1,0 +1,15 @@
+{
+  "name": "mgs-tb12-chrome-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MGS-TB-12 Windows Chrome browser test package for the Prompt Library Engine v2.5.6 - Test.html",
+  "scripts": {
+    "fixtures": "node lib/make-fixtures.js",
+    "test": "playwright test",
+    "report": "node lib/report.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "sharp": "^0.33.5"
+  }
+}

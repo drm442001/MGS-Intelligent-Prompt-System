@@ -1,0 +1,11 @@
+# Recommended Google Chrome flags for MGS-TB-12 browser verification.
+# Playwright launches Chrome with a clean temporary profile; these flags
+# make manual and headed runs reproducible and reduce background noise.
+--disable-extensions
+--disable-background-networking
+--no-first-run
+--no-default-browser-check
+--disable-sync
+--metrics-recording-only
+--disable-default-apps
+--disable-component-update
