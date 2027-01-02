@@ -5380,6 +5380,34 @@ var PLX = (function () {
     }
     host.innerHTML = html;
     mgsAttachImageDropZones();
+    mgsWireCompControls();
+  }
+  function mgsWireCompControls() {
+    mgsTry(function () {
+      var ids = ["mgs-comp-size", "mgs-comp-opacity", "mgs-comp-pos", "mgs-comp-margin"];
+      ids.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el || el._mgsCompWired) return;
+        el._mgsCompWired = true;
+        var handler = function () { mgsReadCompUI(); };
+        el.addEventListener("input", handler);
+        el.addEventListener("change", handler);
+      });
+    }, null);
+  }
+  function mgsReadCompUI() {
+    if (!S.mgsSettings) S.mgsSettings = mgsDefaultSettings();
+    var c = S.mgsSettings.composite;
+    var sizeEl = mgsTry(function () { return document.getElementById("mgs-comp-size"); }, null);
+    var opEl = mgsTry(function () { return document.getElementById("mgs-comp-opacity"); }, null);
+    var posEl = mgsTry(function () { return document.getElementById("mgs-comp-pos"); }, null);
+    var marEl = mgsTry(function () { return document.getElementById("mgs-comp-margin"); }, null);
+    if (sizeEl) c.size = mgsClamp(mgsPos(sizeEl.value), MGS.LOGO_MIN_SIZE_PX, MGS.LOGO_MAX_SIZE_PX);
+    if (opEl) c.opacity = mgsClamp(mgsPos(opEl.value) / 100, MGS.LOGO_MIN_OPACITY, MGS.LOGO_MAX_OPACITY);
+    if (posEl && LOGO_POSITIONS.indexOf(posEl.value) >= 0) c.position = posEl.value;
+    if (marEl) c.margin = mgsClamp(mgsPos(marEl.value), MGS.LOGO_MIN_MARGIN, MGS.LOGO_MAX_MARGIN);
+    mgsUpdateCompLabels();
+    return c;
   }
   function mgsRange(val, id, min, max) {
     return "<input type=\"range\" id=\"" + id + "\" min=\"" + min + "\" max=\"" + max + "\" value=\"" +
@@ -5389,9 +5417,23 @@ var PLX = (function () {
     if (!S.mgsSettings) S.mgsSettings = mgsDefaultSettings();
     return S.mgsSettings.composite;
   }
+  function mgsSyncCompUI() {
+    mgsTry(function () {
+      var c = mgsCompositeState(mgsCurrentPrompt());
+      var sizeEl = document.getElementById("mgs-comp-size");
+      if (sizeEl) sizeEl.value = c.size;
+      var opEl = document.getElementById("mgs-comp-opacity");
+      if (opEl) opEl.value = Math.round(c.opacity * 100) / 100;
+      var posEl = document.getElementById("mgs-comp-pos");
+      if (posEl) posEl.value = c.position;
+      var marEl = document.getElementById("mgs-comp-margin");
+      if (marEl) marEl.value = c.margin;
+    }, null);
+  }
   function mgsSaveCompositeState() {
     if (!S.mgsSettings) S.mgsSettings = mgsDefaultSettings();
     var c = S.mgsSettings.composite;
+    mgsSyncCompUI();
     var sizeEl = mgsTry(function () { return document.getElementById("mgs-comp-size"); }, null);
     var opEl = mgsTry(function () { return document.getElementById("mgs-comp-opacity"); }, null);
     var posEl = mgsTry(function () { return document.getElementById("mgs-comp-pos"); }, null);
