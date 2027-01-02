@@ -4585,6 +4585,7 @@ var PLX = (function () {
    * ------------------------------------------------------------------ */
   var mgsCropDrag = null; // { mode: 'x'|'y'|'move', startX, startY, start }
   var mgsCropAnim = null;
+  var mgsCropSlot = null; // slot the crop modal is operating on
   function mgsResetCropDrag() {
     if (mgsCropDrag) mgsTry(function () { window.removeEventListener("mousemove", mgsCropDrag.mv); }, null);
     if (mgsCropDrag) mgsTry(function () { window.removeEventListener("mouseup", mgsCropDrag.up); }, null);
@@ -5469,6 +5470,7 @@ var PLX = (function () {
   function mgsOpenCropModal(slot) {
     var p = mgsCurrentPrompt();
     if (!p || !p.thumbs || !p.thumbs[slot]) { mgsWarn("Add an image to this slot first."); return; }
+    mgsCropSlot = slot;
     mgsSaveCompositeState();
     var host = mgsTry(function () { return document.getElementById("mgs-crop-modal"); }, null);
     if (!host) return;
@@ -5502,6 +5504,7 @@ var PLX = (function () {
     if (host) { host.classList.remove("mgs-crop-open"); host.innerHTML = ""; }
     mgsResetCropDrag();
     mgsCropPreviewEl = null;
+    mgsCropSlot = null;
   }
 
   /* ------------------------------------------------------------------ *
@@ -5584,10 +5587,11 @@ var PLX = (function () {
     }
     if (a === "mgs-crop-close") { mgsCloseCropModal(); return true; }
     if (a === "mgs-crop-smart") {
+      var cropSlot = mgsCropSlot || slot || "thumb";
       var presetSel = mgsTry(function () { return document.getElementById("mgs-crop-preset"); }, null);
       var preset = presetSel ? presetSel.value : "smart-balanced";
       var presetDef = SMART_CROP_PRESETS[preset] || SMART_CROP_PRESETS["smart-balanced"];
-      var entry = p && p.thumbs ? p.thumbs[slot] : null;
+      var entry = p && p.thumbs ? p.thumbs[cropSlot] : null;
       if (!entry) { mgsWarn("Add an image to this slot first."); return true; }
       var rect = mgsSmartCropRect(entry, presetDef.ratio);
       var box = mgsTry(function () { return document.querySelector("#mgs-crop-stage-wrap .mgs-crop-box"); }, null);
@@ -5600,16 +5604,17 @@ var PLX = (function () {
       return true;
     }
     if (a === "mgs-crop-apply") {
+      var cropSlot2 = mgsCropSlot || slot || "thumb";
       var stageEl = mgsTry(function () { return document.querySelector("#mgs-crop-stage-wrap .mgs-crop-stage"); }, null);
       var boxEl = mgsTry(function () { return document.querySelector("#mgs-crop-stage-wrap .mgs-crop-box"); }, null);
-      var entry2 = p && p.thumbs ? p.thumbs[slot] : null;
+      var entry2 = p && p.thumbs ? p.thumbs[cropSlot2] : null;
       if (entry2 && stageEl && boxEl) {
         var rect2 = mgsComputeCropRect(entry2, boxEl, stageEl);
         if (rect2 && rect2.w >= 8 && rect2.h >= 8) {
           entry2.cropRect = rect2;
-          mgsApplyCropToEntry(p, slot);
+          mgsApplyCropToEntry(p, cropSlot2);
           mgsCloseCropModal();
-          toast("MGS: crop applied to " + mgsSlotLabel(slot) + ".");
+          toast("MGS: crop applied to " + mgsSlotLabel(cropSlot2) + ".");
         } else {
           mgsWarn("Crop area too small — adjust the crop box.");
         }
@@ -5617,7 +5622,8 @@ var PLX = (function () {
       return true;
     }
     if (a === "mgs-crop-reset") {
-      var entry3 = p && p.thumbs ? p.thumbs[slot] : null;
+      var cropSlot3 = mgsCropSlot || slot || "thumb";
+      var entry3 = p && p.thumbs ? p.thumbs[cropSlot3] : null;
       if (entry3) {
         delete entry3.cropRect;
         mgsTry(function () {
@@ -5651,6 +5657,22 @@ var PLX = (function () {
         host2.style.left = "-9999px";
         document.body.appendChild(host2);
         imp = host2;
+        // Read the selected file and apply the imported settings.
+        imp.addEventListener("change", function () {
+          var f = imp.files && imp.files[0];
+          if (!f) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var o = JSON.parse(reader.result);
+              mgsApplySettings(o);
+              toast("MGS: settings imported.");
+            } catch (e) {
+              mgsWarn("Settings import failed: invalid JSON.");
+            }
+          };
+          reader.readAsText(f);
+        });
       }
       imp.value = "";
       mgsTry(function () { imp.click(); }, null);

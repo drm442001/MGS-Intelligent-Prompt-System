@@ -4,7 +4,7 @@
 **Branch:** `arena/3617d3bb-mgs-intelligent-prompt-system`
 **Frozen Engine:** `Prompt Library Engine v2.5.6 - Test.html`
 **Engine size:** 402,371 bytes (13 Chrome failure root-cause fixes applied)
-**Engine SHA-256:** `2b1dfac49411830d7d5f7a9f15fb6b9190c1d8e808f72f4740ce3e44fba80459`
+**Engine SHA-256:** `9cf107bc64e10a75f97c8302e5d3856b6ae90b768eae58b9b152c7ce116e7834`
 **Baseline Engine (pre-TB-12):** 399,161 bytes, SHA-256 `505261e2abdfed189038aafd3803d80647a1f1e8644f72f53d49c796a7979488`
 **Report date:** 2026-12-31
 
@@ -117,7 +117,24 @@ Chrome.** Results will be recorded in
 **No mocked Canvas test is claimed as pixel verification. Sharp WebP encoding
 is not claimed as browser Canvas WebP verification.**
 
-## 4. Known limitations
+## 4. Remaining Chrome failures — 5 root-cause fixes (v1.0.3)
+
+Second real Windows Chrome run: 15 passed, 5 failed (Tests 11, 12, 15, 17,
+18). All five fixed at their root causes; automated suites re-verified
+**166/166 PASS** with the updated Engine.
+
+| # | Failure | Root cause | Fix | Files |
+|---|---------|------------|-----|-------|
+| 11 | Smart Crop `toBeTruthy()` false | Crop modal's Apply Smart Crop button lacks `data-slot`; `mgsAction` resolves `slot=null` → cannot find the thumb entry → crop never applied | `mgsCropSlot` state set on modal open / cleared on close; all three crop action handlers use `mgsCropSlot \|\| slot \|\| "thumb"` | Engine |
+| 12 | Manual Crop `toBeTruthy()` false | Same as 11 — Apply crop / Reset buttons lack `data-slot` | Same fix (apply, smart, reset handlers) | Engine |
+| 15 | ZIP signature `"504b34"` vs `"504b0304"` | `b.toString(16)` dropped leading zeros (`03`→`"3"`, `04`→`"4"`); ZIP itself valid (Test 16 passes) | `b.toString(16).padStart(2, "0")` | `tests/07-zip.spec.js` |
+| 17 | Imported opacity 0.7 → showed 0.95 | `mgs-settings-import` created the file input but had no `change` handler to read the file; import silently no-op'd | Added `change` listener: read via `FileReader`, `JSON.parse`, `mgsApplySettings(o)`; warn on invalid JSON | Engine |
+| 18 | Factory reset opacity 0.95 vs expected 1 | Test expectation `1` contradicts the authoritative default `0.95` (`mgsDefaultSettings()`, UI slider default, all docs) | Test expectation corrected to `0.95` — the default is authoritative | `tests/08-settings.spec.js` |
+
+**Engine:** 402,371 → **403,274 B**, SHA-256
+`9cf107bc64e10a75f97c8302e5d3856b6ae90b768eae58b9b152c7ce116e7834`.
+
+## 5. Known limitations
 
 - The jsdom suite cannot decode images or encode WebP; the Image double and
   sharp are test doubles/tools, explicitly labeled above.
@@ -126,9 +143,9 @@ is not claimed as browser Canvas WebP verification.**
 - The milestone remains **PARTIAL** until the 20 browser scenarios are
   executed and their report shows PASS.
 
-## 5. Verdict
+## 6. Verdict
 
-- **Automated verification: 154/154 PASS** on the frozen Engine.
+- **Automated verification: 166/166 PASS** on the updated Engine.
 - **Real-browser verification: PENDING** — package complete, execution
   required on Windows Chrome.
 - **Milestone: PARTIAL** (per acceptance criteria: no browser-only claim

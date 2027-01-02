@@ -36,7 +36,9 @@ test.describe("TB-12 ZIP export", () => {
     expect(fs.existsSync(dlPath)).toBeTruthy();
 
     const head = fs.readFileSync(dlPath).slice(0, 4);
-    expect(Array.from(head).map((b) => b.toString(16)).join("")).toBe("504b0304"); // PK\x03\x04
+    // Pad each byte to 2 hex digits (03 -> "03", 04 -> "04") so the
+    // signature compares as "504b0304" (PK\x03\x04).
+    expect(Array.from(head).map((b) => b.toString(16).padStart(2, "0")).join("")).toBe("504b0304"); // PK\x03\x04
 
     // Also verify the PLX-level single-zip builder directly (deterministic names).
     const blob = await page.evaluate(async () => {

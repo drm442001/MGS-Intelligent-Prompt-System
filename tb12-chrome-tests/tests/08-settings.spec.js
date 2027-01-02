@@ -115,7 +115,9 @@ test.describe("TB-12 settings + factory reset", () => {
       const s = window.__PLX_APP.S.mgsSettings;
       return { opacity: s.composite.opacity, on: s.branding.on };
     });
-    expect(settings.opacity).toBe(1);
+    // Authoritative factory default opacity is 0.95 (mgsDefaultSettings),
+    // matching the UI slider default and documented behavior.
+    expect(settings.opacity).toBe(0.95);
     expect(settings.on).toBe(false);
   });
 });

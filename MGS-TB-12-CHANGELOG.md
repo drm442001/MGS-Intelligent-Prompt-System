@@ -240,10 +240,52 @@ Real Windows Chrome run (first execution): 7 passed, 13 unsuccessful
   `2b1dfac49411830d7d5f7a9f15fb6b9190c1d8e808f72f4740ce3e44fba80459`
   (CRLF preserved, `node --check` clean).
 
+### [1.0.3] — 2026-12-31 — 5 remaining Chrome failure root-cause fixes
+
+Second real Windows Chrome run: 15 passed, 5 failed (Tests 11, 12, 15, 17, 18).
+All 5 root causes fixed.
+
+### Fixed — Engine defects (2)
+
+- **Crop modal slot context (Tests 11, 12):** The crop modal's "Apply Smart
+  Crop", "Apply crop", and "Reset to full image" buttons do not carry
+  `data-slot` attributes, so `mgsAction` received `slot = null` →
+  `p.thumbs[null]` was undefined → the actions could not find the thumbnail
+  entry → crop never applied (status showed "Add an image to this slot
+  first."). **Fix:** Added a `mgsCropSlot` state variable, set when the modal
+  opens and cleared when it closes; the three crop action handlers now read
+  `mgsCropSlot || slot || "thumb"`.
+- **Settings import did nothing (Test 17):** The `mgs-settings-import` action
+  created the hidden file input and clicked it, but no `change` event handler
+  existed to read the selected file. `page.setInputFiles` set the file but
+  the import never executed → imported values were silently ignored → the
+  test saw defaults (0.95) instead of the imported 0.7. **Fix:** Added a
+  `change` listener on `#mgs-settings-input` that reads the file via
+  `FileReader`, parses the JSON, and calls `mgsApplySettings(o)` (with a
+  clear warning on invalid JSON).
+
+### Fixed — Test harness defects (2)
+
+- **Test 15 (Single ZIP Export):** The hex signature check used
+  `b.toString(16)` without padding, so `03` → `"3"` and `04` → `"4"`,
+  producing `"504b34"` instead of `"504b0304"`. The ZIP itself was valid
+  (Test 16 passes). **Fix:** Pad each byte to 2 hex digits
+  (`b.toString(16).padStart(2, "0")`).
+- **Test 18 (Factory Reset):** The test expected `settings.opacity` to be
+  `1` after reset, but the authoritative default is `0.95` (from
+  `mgsDefaultSettings()`, the UI slider default, and all documentation).
+  **Fix:** Updated the test expectation to `0.95` — the test assumption was
+  obsolete, not the Engine default.
+
+### Engine
+
+- Size: 402,371 → **403,274 bytes**; SHA-256
+  `9cf107bc64e10a75f97c8302e5d3856b6ae90b768eae58b9b152c7ce116e7834`
+  (CRLF preserved, `node --check` clean).
+
 ### Status
 
-- **Milestone: PARTIAL** — all 13 Chrome failure root causes fixed;
+- **Milestone: PARTIAL** — all 5 remaining Chrome failure root causes fixed;
   automated verification complete (166/166); real Windows Chrome regression
   re-run PENDING on owner's PC. Real-browser launch is BLOCKED in the build
-  sandbox (no Chrome binary; Playwright browser CDN unreachable) — the
-  rebuilt FIXED ZIP is the delivery vehicle.
+  sandbox — the rebuilt FIXED ZIP is the delivery vehicle.
