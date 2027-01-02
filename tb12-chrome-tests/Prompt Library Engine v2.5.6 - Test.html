@@ -5205,7 +5205,7 @@ var PLX = (function () {
     return d;
   }
   function mgsExportSettingsJSON() {
-    return JSON.stringify(mgsDefaultSettings(), null, 2);
+    return JSON.stringify(mgsSanitizeSettings(S.mgsSettings), null, 2);
   }
   function mgsApplySettings(o) {
     var s = mgsSanitizeSettings(o);
@@ -5647,35 +5647,14 @@ var PLX = (function () {
       return true;
     }
     if (a === "mgs-settings-import") {
+      // Ensure the hidden file input exists and its change handler is wired
+      // (created at boot by mgsAttachMgsInputs); then open the file chooser.
+      mgsAttachMgsInputs();
       var imp = mgsTry(function () { return document.getElementById("mgs-settings-input"); }, null);
-      if (!imp) {
-        var host2 = document.createElement("input");
-        host2.type = "file";
-        host2.accept = "application/json,.json";
-        host2.id = "mgs-settings-input";
-        host2.style.position = "fixed";
-        host2.style.left = "-9999px";
-        document.body.appendChild(host2);
-        imp = host2;
-        // Read the selected file and apply the imported settings.
-        imp.addEventListener("change", function () {
-          var f = imp.files && imp.files[0];
-          if (!f) return;
-          var reader = new FileReader();
-          reader.onload = function () {
-            try {
-              var o = JSON.parse(reader.result);
-              mgsApplySettings(o);
-              toast("MGS: settings imported.");
-            } catch (e) {
-              mgsWarn("Settings import failed: invalid JSON.");
-            }
-          };
-          reader.readAsText(f);
-        });
+      if (imp) {
+        imp.value = "";
+        mgsTry(function () { imp.click(); }, null);
       }
-      imp.value = "";
-      mgsTry(function () { imp.click(); }, null);
       return true;
     }
     if (a === "mgs-settings-confirm-reset") {
@@ -5950,6 +5929,29 @@ var PLX = (function () {
   function mgsAttachMgsInputs() {
     var logoInput = mgsMakeInput("mgsLogoInput");
     var slotInput = mgsMakeInput("mgsSlotInput");
+    var settingsInput = mgsMakeInput("mgs-settings-input");
+    if (settingsInput) {
+      settingsInput.accept = "application/json,.json";
+      settingsInput.multiple = false;
+      if (!settingsInput._mgsWired) {
+        settingsInput._mgsWired = true;
+        settingsInput.addEventListener("change", function () {
+          var files = settingsInput.files;
+          if (!files || !files.length) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var o = JSON.parse(reader.result);
+              mgsApplySettings(o);
+              toast("MGS: settings imported.");
+            } catch (e) {
+              mgsWarn("Settings import failed: invalid JSON.");
+            }
+          };
+          reader.readAsText(files[0]);
+        });
+      }
+    }
     if (!logoInput._mgsWired) {
       logoInput._mgsWired = true;
       logoInput.addEventListener("change", function () {

@@ -1,0 +1,279 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: 05-crop.spec.js >> TB-12 crop >> 11. Smart Crop
+- Location: tests\05-crop.spec.js:16:3
+
+# Error details
+
+```
+Error: expect(received).toBeTruthy()
+
+Received: false
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - heading "Prompt Library Engine v2.5.6 Enterprise Production" [level=1] [ref=e4]
+      - paragraph [ref=e5]: Upload any prompt-library .md file → customize, generate images, publish to Blogger.
+      - generic [ref=e6]:
+        - generic [ref=e7]: Engine v2.5.6
+        - generic [ref=e8]: Libraries 1
+        - generic [ref=e9]: Prompts 1
+        - generic [ref=e10]: Validation 1 error / 0 warning
+        - generic [ref=e11]: Storage on
+    - generic [ref=e12]:
+      - generic [ref=e13]: Contract test prompt
+      - tablist "Engine workspaces" [ref=e14]:
+        - tab "Prompt Library 1" [ref=e15] [cursor=pointer]:
+          - text: Prompt Library
+          - generic [ref=e16]: "1"
+        - tab "Image Studio 1" [selected] [ref=e17] [cursor=pointer]:
+          - text: Image Studio
+          - generic [ref=e18]: "1"
+        - tab "Blog Publisher 1" [ref=e19] [cursor=pointer]:
+          - text: Blog Publisher
+          - generic [ref=e20]: "1"
+      - generic "Prompt navigation" [ref=e21]:
+        - generic [ref=e22]: Selected prompt
+        - combobox "Select the active prompt" [ref=e23]:
+          - option "#1 · Contract test prompt" [selected]
+        - button "Previous prompt" [disabled] [ref=e24] [cursor=pointer]: ← Previous
+        - button "Next prompt" [disabled] [ref=e25] [cursor=pointer]: Next →
+    - status [ref=e26]: Loaded tb12-chrome-fixture · 1 prompts · 14-section Template with 1 error(s) in the Validation tab data panel. Missing source sections are shown as MISSING, never invented.
+    - tabpanel "Image Studio 1" [ref=e27]:
+      - generic [ref=e28]:
+        - generic [ref=e29]:
+          - strong [ref=e30]: Logo Engine
+          - generic [ref=e31]: F1 · IndexedDB storage · available
+        - generic [ref=e32]:
+          - button "Choose logo…" [ref=e33] [cursor=pointer]
+          - button "Paste from clipboard" [ref=e34] [cursor=pointer]
+        - button "Drop a logo file here" [ref=e35] [cursor=pointer]: Drag & drop a logo here
+        - generic [ref=e36]: PNG · JPG · WebP · GIF · max 12 MB
+        - generic [ref=e37]: No logo stored for this prompt yet.
+      - generic [ref=e39]:
+        - generic [ref=e40]:
+          - generic [ref=e41]:
+            - text: Selected prompt
+            - combobox "Select the active Image Studio prompt" [ref=e42]:
+              - option "#1 · Contract test prompt" [selected]
+            - heading "#1 · Contract test prompt" [level=2] [ref=e43]
+          - generic [ref=e44]:
+            - button "Add Before / After images" [ref=e45] [cursor=pointer]
+            - button "Swap Before ↔ After" [ref=e46] [cursor=pointer]
+            - button "Clear" [ref=e47] [cursor=pointer]
+        - generic [ref=e48]:
+          - generic [ref=e49]:
+            - generic [ref=e50]:
+              - generic [ref=e51]:
+                - text: 1 · Prompt Title
+                - emphasis [ref=e52]: Section 1 · Post Title
+                - text: SOURCE
+              - button "Copy Prompt Title" [ref=e54] [cursor=pointer]
+            - generic [ref=e55]: Contract test prompt
+          - generic [ref=e56]:
+            - generic [ref=e57]:
+              - generic [ref=e58]:
+                - text: Customize Prompt
+                - emphasis [ref=e59]: Step 4 · source of truth
+              - button "Reset to original" [ref=e61] [cursor=pointer]
+            - generic [ref=e62]:
+              - generic [ref=e63]:
+                - generic [ref=e64]: "[SUBJECT]"
+                - generic [ref=e65]: portrait / product
+                - combobox "Value for SUBJECT" [ref=e66]:
+                  - option "[SUBJECT]"
+                  - option "portrait" [selected]
+                  - option "product"
+                  - option "Custom Value"
+              - generic [ref=e67]:
+                - generic [ref=e68]: "[STYLE]"
+                - generic [ref=e69]: textured / smooth
+                - combobox "Value for STYLE" [ref=e70]:
+                  - option "[STYLE]"
+                  - option "textured"
+                  - option "smooth" [selected]
+                  - option "Custom Value"
+              - generic [ref=e71]:
+                - generic [ref=e72]: "[HAIR]"
+                - generic [ref=e73]: long / short
+                - combobox "Value for HAIR" [ref=e74]:
+                  - option "[HAIR]"
+                  - option "long"
+                  - option "short" [selected]
+                  - option "Custom Value"
+              - generic [ref=e75]:
+                - generic [ref=e76]: "[AVOID]"
+                - generic [ref=e77]: waxy skin / plastic texture
+                - combobox "Value for AVOID" [ref=e78]:
+                  - option "[AVOID]"
+                  - option "waxy skin" [selected]
+                  - option "plastic texture"
+                  - option "Custom Value"
+          - generic [ref=e79]:
+            - generic [ref=e80]:
+              - generic [ref=e81]:
+                - text: 2 · Before Image Prompt
+                - emphasis [ref=e82]: Section 3 · raw / problem state
+                - text: SOURCE
+              - generic [ref=e83]:
+                - button "Copy Before Prompt" [ref=e84] [cursor=pointer]
+                - button "Copy Before Title" [ref=e85] [cursor=pointer]
+            - generic [ref=e86]: Raw portrait image in textured style, long hair.
+          - generic [ref=e87]:
+            - generic [ref=e88]:
+              - generic [ref=e89]:
+                - text: Main Prompt & Negative Prompt
+                - emphasis [ref=e90]: Sections 6 + 7
+                - text: SOURCE
+              - generic [ref=e91]:
+                - button "Copy Prompt + Negative" [ref=e92] [cursor=pointer]
+                - button "Copy After Title" [ref=e93] [cursor=pointer]
+            - generic [ref=e94]:
+              - generic [ref=e95]: Main Prompt
+              - generic [ref=e96]: Retouch product using textured and retain authentic skin texture.
+            - generic [ref=e98]:
+              - generic [ref=e99]: Negative Prompt
+              - generic [ref=e100]: Avoid waxy skin, plastic surfaces, loss of texture, distorted facial features, excessive blur, artificial colors, watermarks, and unwanted artifacts.
+          - generic [ref=e101]:
+            - generic [ref=e102]:
+              - generic [ref=e103]:
+                - text: 4 · Thumbnail Image Generator Prompt
+                - emphasis [ref=e104]: engine style preset (Section 10 unavailable)
+                - text: GENERATED
+              - generic [ref=e105]:
+                - button "Copy Thumbnail Prompt" [ref=e106] [cursor=pointer]
+                - generic [ref=e107]:
+                  - generic [ref=e108]: Style preset
+                  - combobox "Style preset" [ref=e109]:
+                    - option "Premium Dark" [selected]
+                    - option "Cinematic Gold"
+                    - option "Neon Purple"
+                    - option "Minimal Clean"
+                - button "Copy Thumbnail Title" [ref=e111] [cursor=pointer]:
+                  - text: Copy Thumbnail Title
+                  - generic [aria-hidden] [ref=e112]: ▾
+            - generic [ref=e113]: Style preset regenerates only Section 10 — original library prompt preserved in source.
+            - generic [ref=e114]: "Thumbnail branding: OFF — generated thumbnail prompts stay byte-identical to Engine v2.5.6"
+            - generic [ref=e115]: "Create a professional YouTube/blog thumbnail image, EXACT size 1200x630 pixels, WebP format. TITLE: \"Contract test prompt\" LAYOUT (Left 40% | Right 60% split): LEFT SIDE (40%): - Bold uppercase title \"Contract test prompt\" broken into 2-3 lines - White color text with YELLOW highlight box behind 1-2 key words - Background: deep black premium dark with subtle dot-pattern texture RIGHT SIDE (60%): - Split before/after comparison using the 2 attached images - FIRST attached image = BEFORE (place LEFT, red border, red rounded label \"BEFORE\" at bottom) - SECOND attached image = AFTER (place RIGHT, green border, green rounded label \"AFTER\" at bottom) - White vertical divider between them with circular play-button icon in center BOTTOM BAR (full width, overlapping bottom): - Yellow rounded pill bar containing 3 feature highlights separated by vertical lines: PHOTO EDITING PHOTO RETOUCH PERFECT RESULTS STYLE GUIDELINES: - Fonts: Bold sans-serif, high contrast, uppercase - Overall vibe: Professional premium dark, eye-catching, high CTR, luxury editorial - Color palette: Black premium dark background, white/yellow text, red+green accent labels, subtle gold accent NEGATIVE PROMPT: blurry text, low contrast, watermarks, extra objects, distorted faces, misspelled words, cluttered composition, small unreadable text INSTRUCTION: Attach BEFORE image first, AFTER image second when using this prompt. SOURCE IMAGE PROTECTION (mandatory): Use supplied Before image exactly as BEFORE source. Use supplied After image exactly as AFTER source. Do not enhance either image. Do not retouch either image. Do not recolor either image. Do not regenerate either image. Do not swap image positions. Only create thumbnail composition around supplied images."
+          - generic [ref=e116]:
+            - heading "Thumbnail Controls" [level=3] [ref=e117]
+            - generic [ref=e118]: VALIDATION · Missing Before image.
+            - generic [ref=e119]: VALIDATION · Missing After image.
+            - generic [ref=e120]:
+              - generic [ref=e121]:
+                - generic [ref=e122]: Thumbnail Source Image Preview
+                - generic [ref=e123]: UNVERIFIED PAIR
+              - generic [ref=e124]:
+                - generic [ref=e125]:
+                  - generic [ref=e126]: "BEFORE SOURCE ROLE NOT DETECTED — Detected Role: none"
+                  - generic [ref=e127]: No file (Missing Before image)
+                  - button "Choose Before image" [ref=e129] [cursor=pointer]
+                - generic [ref=e130]:
+                  - generic [ref=e131]: "AFTER SOURCE ROLE NOT DETECTED — Detected Role: none"
+                  - generic [ref=e132]: No file (Missing After image)
+                  - button "Choose After image" [ref=e134] [cursor=pointer]
+            - generic [ref=e135]: Thumbnail File Names
+            - generic [ref=e137]: "Full: 1 Contract test prompt_cover.jpgShort: 1 C T P_cover.jpg"
+            - generic [ref=e138]:
+              - generic [ref=e139]:
+                - generic [ref=e140]:
+                  - text: Thumbnail Branding
+                  - emphasis [ref=e141]: MGS Thumbnail Branding System v1.0
+                - button "Branding OFF" [ref=e143] [cursor=pointer]
+              - generic [ref=e144]: Branding is off — generated thumbnail prompts stay byte-identical to Engine v2.5.6. Turn branding on to append the MGS brand block to every generated thumbnail prompt.
+      - generic [ref=e145]:
+        - generic [ref=e146]:
+          - generic [ref=e147]: MGS Thumbnail Branding — Composite & Export
+          - generic [ref=e148]:
+            - generic [ref=e149]:
+              - generic [ref=e150]: Logo size 192 px px
+              - slider "mgs-comp-size" [ref=e151]: "192"
+            - generic [ref=e152]:
+              - generic [ref=e153]: Opacity 0.95
+              - slider "mgs-comp-opacity" [ref=e154]: "95"
+            - generic [ref=e155]:
+              - generic [ref=e156]: Position
+              - combobox "Logo position" [ref=e157]:
+                - option "Top-left"
+                - option "Top-center"
+                - option "Top-right"
+                - option "Middle-left"
+                - option "Center"
+                - option "Middle-right"
+                - option "Bottom-left"
+                - option "Bottom-center"
+                - option "Bottom-right" [selected]
+            - generic [ref=e158]:
+              - generic [ref=e159]: Margin 12 px px
+              - slider "mgs-comp-margin" [ref=e160]: "12"
+          - generic [ref=e161]: "Logo: none — upload one in the Logo Engine panel"
+          - generic [ref=e162]:
+            - button "Composite preview" [ref=e163] [cursor=pointer]
+            - button "Export WebP" [ref=e164] [cursor=pointer]
+            - button "Export All (ZIP)" [ref=e165] [cursor=pointer]
+        - generic [ref=e166]:
+          - generic [ref=e167]: Thumbnail Slots (F3 · F4 · F5)
+          - generic [ref=e168]:
+            - generic [ref=e169]:
+              - generic [ref=e170]:
+                - generic [ref=e171]: Before
+                - generic [ref=e172]: empty
+              - button "Add Before image" [ref=e173] [cursor=pointer]: Click / drop / paste an image
+              - generic [ref=e174]:
+                - button "Add image…" [ref=e175] [cursor=pointer]
+                - button "Crop…" [ref=e176] [cursor=pointer]
+                - button "Remove" [ref=e177] [cursor=pointer]
+            - generic [ref=e178]:
+              - generic [ref=e179]:
+                - generic [ref=e180]: After
+                - generic [ref=e181]: empty
+              - button "Add After image" [ref=e182] [cursor=pointer]: Click / drop / paste an image
+              - generic [ref=e183]:
+                - button "Add image…" [ref=e184] [cursor=pointer]
+                - button "Crop…" [ref=e185] [cursor=pointer]
+                - button "Remove" [ref=e186] [cursor=pointer]
+            - generic [ref=e187]:
+              - generic [ref=e188]:
+                - generic [ref=e189]: Thumbnail
+                - generic [ref=e190]: ready
+              - img "Thumbnail preview" [ref=e191]
+              - generic [ref=e192]: image/png · 320×120
+              - generic [ref=e193]:
+                - button "Add image…" [ref=e194] [cursor=pointer]
+                - button "Crop…" [ref=e195] [cursor=pointer]
+                - button "Remove" [ref=e196] [cursor=pointer]
+          - generic [ref=e197]: Paste works anywhere on the image panel · drag files onto a slot · Crop offers Smart (center-crop rule) and Manual (drag handles).
+    - paragraph [ref=e198]: Prompt Library Engine v2.5.6 Enterprise Production · every button copies exactly the value shown in its section.
+  - status: "MGS: Add an image to this slot first."
+  - button "Choose File"
+  - button "Choose File"
+  - generic [ref=e199]:
+    - generic [ref=e200]:
+      - strong [ref=e201]: Crop Thumbnail image
+      - button "Close" [ref=e202] [cursor=pointer]
+    - generic [ref=e203]:
+      - generic [ref=e204]:
+        - text: "Smart preset:"
+        - combobox "Smart preset:" [ref=e205]:
+          - option "Smart · Logo Clean" [selected]
+          - option "Smart · Balanced"
+          - option "Smart · Square Thumb"
+          - option "Smart · 3:2 Ratio"
+      - button "Apply Smart Crop" [ref=e206] [cursor=pointer]
+    - img "Crop preview" [ref=e209]
+    - generic [ref=e219]: Drag the handles to crop manually, or drag the box to move it.
+    - generic [ref=e222]:
+      - button "Apply crop" [active] [ref=e223] [cursor=pointer]
+      - button "Reset to full image" [ref=e224] [cursor=pointer]
+```
